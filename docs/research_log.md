@@ -68,3 +68,54 @@ If the weather-associated overhead is economically negligible, the study is expl
   - **Implication:** 2013 cannot be used for annual or seasonal burn analysis without infilling. **Decision (provisional):** exclude incomplete settlement periods rather than infill. Revisit if the loss of 2013 matters, e.g. via a documented regression infill from Boulder or another nearby station, marked ESTIMATED.
   - **Boulder Muni USW00000160:** 2017-10-25 to 2026-12-02; 14 quality-flagged TMAX values.
   - Mixed source flags (e.g. `W`, `X`, `0`, `1`) indicate that different processing streams feed the record. The most recent values may be provisional; check before using recent months.
+
+---
+
+## 2026-12-07: Git history cleaned
+
+- The root commit was rewritten without the two Elsevier PDFs and force-pushed (with lease). New history: `cf79a4e` (initial, no PDFs), then `abb558b`.
+- The local reflog was expired and garbage collected.
+- **Residual:** GitHub still served the old commit `002fba6` by direct SHA on 2026-12-07. GitHub keeps unreferenced commits until its own garbage collection runs. Full purge requires a GitHub Support request or deleting and recreating the repo.
+
+## 2026-12-07: Settlement-station temperatures processed (Stage C, NOAA part)
+
+`scripts/02_process_noaa_daily.py` produces `data/processed/ghcnd_*_daily.parquet` and `results/data_quality/*`.
+
+- **Denver Intl USW00003017** (1994-07-19 to 2026-12-02):
+  - 0 quality-flagged, 0 out-of-bounds, 0 Tmax<Tmin values.
+  - 472 missing days: the partial first year 1994 (139), 1995 (59), 2013 (274).
+  - 373 complete months; **29 complete calendar years (1996–2025 excl. 2013)**.
+- **Boulder Muni USW00000160** (2017-10-25 onward): 26 quality-flagged values removed; 2 complete calendar years.
+- **Denver vs. Boulder** (3,189 overlap days):
+  - Daily T_avg correlation 0.990; monthly mean correlation 0.999.
+  - Boulder − Denver daily difference: mean +0.34 °C, SD 1.60 °C, 5–95 % range −2.2 to +3.1 °C.
+  - *Interpretation:* monthly aggregation removes most of the daily station-to-station noise. Geographical basis risk is likely modest for monthly temperature indices, but this must be confirmed against the ESIF on-site sensor.
+- **Denver warming trend:** OLS on annual mean T_avg over 29 complete years gives **+0.48 °C/decade** (point estimate, no standard error yet).
+  - About 1.4 °C over the record, so **detrending before burn analysis is essential**. Using undetrended history would underprice cooling-index calls.
+  - The trend estimate itself is uncertain and partly urban/local; test the robustness of pricing to the detrending method.
+  - (A first run wrongly counted the partial year 2026 as complete and gave +0.65 °C/decade; fixed by requiring full calendar years.)
+- **Descriptive monthly CDD** (base 65 °F, undetrended):
+  - Jul mean 323, SD 64; Aug mean 263, SD 66; Jun mean 146, SD 68; Sep mean 102, SD 45. Oct–Apr ≈ 0.
+  - So a CDD hedge is only meaningful **Jun–Sep**. At $20/CDD, one contract's monthly payoff SD is roughly $1,300, a useful yardstick for the materiality gate.
+  - Base 65 °F is a market convention, not an ESIF-justified threshold.
+
+## 2026-12-07: Wet-bulb method validated
+
+- `wxhedge.features.psychrometrics` implements ASHRAE equations via PsychroLib at site pressure from the standard atmosphere.
+- Reproduces the textbook sea-level value (25 °C, 50 % RH gives 17.9 °C). Saturated air gives T_wb = T. Ordering T_dp ≤ T_wb ≤ T holds on random inputs. 7 tests.
+- **Site elevation:** NREL SRRL (same campus, mesa top) is 1,828.8 m; ESIF is lower; exact value not sourced. Sensitivity (`scripts/03_psychrometrics_check.py`) over 1,730–1,830 m: wet-bulb changes by ≤ 0.10 °C (mean 0.03 °C). **Negligible; assumption #4 closed.**
+- **Ignoring altitude would matter:**
+  - Sea-level pressure overstates wet-bulb by 0.54 °C on average (up to 1.9 °C).
+  - Stull (2011) overstates it by 0.47 °C on average (up to 2.4 °C; 0.71 °C mean for T ≥ 20 °C).
+  - This confirms the decision not to reuse the legacy Miami formula.
+- Denver Intl also has a NOAA daily average wet-bulb (AWBT) for 2006–2024. It will serve as an independent cross-check once the hourly (GHCNh) data are processed.
+
+## 2026-12-07: Electricity tariff, status
+
+- Xcel Energy (Public Service Co. of Colorado) publishes a "Summary of Electric Rates" (latest listed: as of 2026-10-19) and the Electric Rate Book. Both are Salesforce-hosted links that need a browser; scripted retrieval returned an empty shell page.
+- OpenEI USURDB entries found were either the wrong schedule (NMTR, non-metered) or 404.
+- **Action:** the user downloads the PDF manually.
+- **Methodological note:**
+  - The ESIF sample spans years with different tariffs, and Xcel's Electric Commodity Adjustment (ECA) changes frequently. The primary specification will therefore use a **constant representative energy price**, with a sensitivity range. That makes L proportional to weather-associated kWh: a volume hedge.
+  - The applicable schedule (Secondary, Primary or Transmission General) depends on ESIF's service voltage, which is unknown, so it is ASSUMED.
+  - Demand charges are a candidate extension.

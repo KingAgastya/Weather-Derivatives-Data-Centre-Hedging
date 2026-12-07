@@ -1,0 +1,38 @@
+{
+  "pressure_pa": {
+    "elev_1730m": 82197,
+    "elev_1830m": 81187,
+    "sea_level": 101325
+  },
+  "elevation_uncertainty_1730_vs_1830m_degC": {
+    "all": {
+      "mean": 0.03,
+      "max_abs": 0.102
+    },
+    "T>=20C": {
+      "mean": 0.034,
+      "max_abs": 0.102
+    }
+  },
+  "sea_level_pressure_error_at_1830m_degC": {
+    "all": {
+      "mean": 0.543,
+      "max_abs": 1.938
+    },
+    "T>=20C": {
+      "mean": 0.625,
+      "max_abs": 1.847
+    }
+  },
+  "stull_minus_ashrae_at_1830m_degC": {
+    "all": {
+      "mean": 0.467,
+      "max_abs": 2.406
+    },
+    "T>=20C": {
+      "mean": 0.707,
+      "max_abs": 1.81
+    }
+  },
+  "grid": "T -10..40 \u00b0C step 1; RH 5..95 % step 5 (RH 100 excluded)"
+}

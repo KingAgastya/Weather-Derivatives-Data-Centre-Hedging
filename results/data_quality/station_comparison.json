@@ -1,0 +1,16 @@
+{
+  "overlap_days": 3189,
+  "overlap_span": [
+    "2017-10-25",
+    "2026-12-02"
+  ],
+  "daily_tavg_corr": 0.9895,
+  "daily_diff_boulder_minus_denver_c": {
+    "mean": 0.343,
+    "sd": 1.602,
+    "p05": -2.2,
+    "p95": 3.05
+  },
+  "monthly_mean_tavg_corr": 0.9985,
+  "note": "Boulder is a proxy for the Golden foothills location; the on-site ESIF comparison comes after ESIF data arrive."
+}

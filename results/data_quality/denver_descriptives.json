@@ -1,0 +1,103 @@
+{
+  "annual_mean_tavg_trend_c_per_decade_complete_years": 0.476,
+  "n_complete_years_in_trend": 29,
+  "monthly_cdd_base65F_complete_months": [
+    {
+      "m": 1,
+      "count": 31,
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    {
+      "m": 2,
+      "count": 31,
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    {
+      "m": 3,
+      "count": 32,
+      "mean": 0.2,
+      "std": 1.2,
+      "min": 0.0,
+      "max": 7.0
+    },
+    {
+      "m": 4,
+      "count": 31,
+      "mean": 1.2,
+      "std": 2.1,
+      "min": 0.0,
+      "max": 6.5
+    },
+    {
+      "m": 5,
+      "count": 31,
+      "mean": 19.5,
+      "std": 14.8,
+      "min": 0.0,
+      "max": 53.1
+    },
+    {
+      "m": 6,
+      "count": 31,
+      "mean": 145.6,
+      "std": 68.3,
+      "min": 24.9,
+      "max": 308.1
+    },
+    {
+      "m": 7,
+      "count": 31,
+      "mean": 323.4,
+      "std": 64.0,
+      "min": 174.3,
+      "max": 430.5
+    },
+    {
+      "m": 8,
+      "count": 31,
+      "mean": 263.4,
+      "std": 65.7,
+      "min": 132.0,
+      "max": 373.5
+    },
+    {
+      "m": 9,
+      "count": 31,
+      "mean": 101.6,
+      "std": 45.3,
+      "min": 17.6,
+      "max": 173.6
+    },
+    {
+      "m": 10,
+      "count": 31,
+      "mean": 7.5,
+      "std": 9.6,
+      "min": 0.0,
+      "max": 46.5
+    },
+    {
+      "m": 11,
+      "count": 31,
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    {
+      "m": 12,
+      "count": 31,
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    }
+  ],
+  "caveat": "Undetrended descriptive statistics; NOT burn-analysis prices. Base 65 \u00b0F is a market convention, not an ESIF-justified threshold."
+}

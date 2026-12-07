@@ -11,7 +11,7 @@
 | 0: Research-design audit | Done (see `docs/research_log.md`) |
 | A: Repo hygiene and documentation | Done |
 | B: Acquisition with provenance | Code done and tested. NOAA daily data acquired. **ESIF files pending** (host offline; manual download needed) |
-| C: Data-quality validation | Not started (needs ESIF files) |
+| C: Data-quality validation | NOAA settlement stations done; wet-bulb method validated. **ESIF part pending** (needs files) |
 | D: Weather/power alignment | Not started |
 | E: Exploratory analysis and go/no-go gate | Not started |
 | Exposure model, indices, pricing, hedging, backtest | Not started |
@@ -34,6 +34,8 @@ python scripts/01_acquire_data.py noaa      # NOAA GHCN-Daily settlement station
 python scripts/01_acquire_data.py esif      # ESIF files (or download manually into data/raw/nlr/, then:)
 python scripts/01_acquire_data.py esif --register-only
 python scripts/01_acquire_data.py verify    # check raw files against SHA-256 manifests
+python scripts/02_process_noaa_daily.py     # QC + process settlement-station temperatures
+python scripts/03_psychrometrics_check.py   # wet-bulb pressure/formula sensitivity
 ```
 
 Sources, licences and file lists: `docs/data_sources.md`.
