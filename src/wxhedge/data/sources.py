@@ -1,0 +1,49 @@
+"""Catalogue of remote data resources used by the project (see docs/data_sources.md)."""
+
+from wxhedge.data.acquisition import Resource
+
+# --- NLR ESIF PUE dataset (OpenEI submission 8616 / NLR submission 300) -----
+# OpenEI lists files on data.nrel.gov; the lab now uses data.nlr.gov. Both are tried.
+_NLR_HOSTS = ("https://data.nlr.gov/system/files/300/", "https://data.nrel.gov/system/files/300/")
+
+
+def _nlr(filename: str, description: str, binary: bool = True) -> Resource:
+    return Resource(
+        filename=filename,
+        urls=tuple(h + filename for h in _NLR_HOSTS),
+        description=description,
+        expect_binary=binary,
+    )
+
+
+ESIF_RESOURCES: tuple[Resource, ...] = (
+    _nlr("1769711385-README.md", "ESIF PUE dataset README", binary=False),
+    _nlr("1757103411-esif.influx.buildingData.PUE.combined.parquet", "ESIF DC power metrics (Parquet)"),
+    _nlr("1757105566-esif.influx.buildingData.outside.combined_2.parquet", "ESIF outside weather station (Parquet)"),
+    _nlr("1757105566-esif.influx.buildingData.PUE.combined.csv.zip", "ESIF DC power metrics (zipped CSV)"),
+    _nlr("1757105566-esif.influx.buildingData.outside.combined.csv.zip", "ESIF outside weather station (zipped CSV)"),
+)
+
+# --- NOAA GHCN-Daily ----------------------------------------------------------
+# Primary: NCEI direct access (current). The AWS mirror (noaa-ghcn-pds/csv/by_station)
+# was found stale on 2026-12-07 (Last-Modified 2025-02-09; data end 2025-02-06), so it
+# is not used. Raw AWS copies from that check remain in data/raw/noaa/ (ghcnd_USW*.csv).
+GHCND_NCEI = "https://www.ncei.noaa.gov/data/global-historical-climatology-network-daily/access/"
+
+
+def ghcnd_station(station_id: str, description: str) -> Resource:
+    return Resource(
+        filename=f"ghcnd_ncei_{station_id}.csv",
+        urls=(f"{GHCND_NCEI}{station_id}.csv",),
+        description=description,
+        expect_binary=False,
+    )
+
+
+SETTLEMENT_STATION = "USW00003017"  # Denver Intl AP; rationale in docs/research_log.md
+ROBUSTNESS_STATION = "USW00000160"  # Boulder Muni AP (2017+)
+
+NOAA_DAILY_RESOURCES: tuple[Resource, ...] = (
+    ghcnd_station(SETTLEMENT_STATION, "GHCN-Daily (NCEI access), Denver Intl AP (settlement station)"),
+    ghcnd_station(ROBUSTNESS_STATION, "GHCN-Daily (NCEI access), Boulder Muni AP (robustness station)"),
+)

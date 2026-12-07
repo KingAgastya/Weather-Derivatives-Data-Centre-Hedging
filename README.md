@@ -1,17 +1,50 @@
-# Weather Derivatives: Data Centre Hedging
+# Weather Derivatives: Data Centre Cooling-Cost Hedging (ESIF case study)
 
-Quantitative modelling and optimal hedging of weather-related
-financial risks in data centres using weather derivatives.
+**Research question (working):** For a chiller-free, warm-water-cooled HPC data centre, how much of the variation in weather-associated cooling-overhead electricity cost can be hedged with index contracts settled at a nearby official weather station, and does a dry-bulb + wet-bulb basket reduce basis risk relative to a temperature-only (CDD) contract, out of sample?
 
-## Research Objectives
+**Empirical setting:** the NLR (formerly NREL) Energy Systems Integration Facility (ESIF) HPC data centre, Golden, Colorado. This is a single-facility case study. ESIF has no chillers and very low overhead (PUE ≈ 1.04), so results are not assumed to generalise to conventional data centres or to other climates.
 
-- Model weather-driven cooling expenditure risk.
-- Explore multiple meteorological indices.
-- Investigate weather derivative pricing.
-- Construct optimally hedged derivative portfolios.
-- Evaluate hedging effectiveness through backtesting.
+## Status
 
-## Project Structure
+| Stage | Status |
+|---|---|
+| 0: Research-design audit | Done (see `docs/research_log.md`) |
+| A: Repo hygiene and documentation | Done |
+| B: Acquisition with provenance | Code done and tested. NOAA daily data acquired. **ESIF files pending** (host offline; manual download needed) |
+| C: Data-quality validation | Not started (needs ESIF files) |
+| D: Weather/power alignment | Not started |
+| E: Exploratory analysis and go/no-go gate | Not started |
+| Exposure model, indices, pricing, hedging, backtest | Not started |
 
-- data/: Raw and processed datasets.
-- scripts/: Data acquisition and processing scripts.
+## Setup
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+pip install -e .
+pytest
+```
+
+## Data
+
+Raw data is not committed. To reproduce:
+
+```bash
+python scripts/01_acquire_data.py noaa      # NOAA GHCN-Daily settlement stations
+python scripts/01_acquire_data.py esif      # ESIF files (or download manually into data/raw/nlr/, then:)
+python scripts/01_acquire_data.py esif --register-only
+python scripts/01_acquire_data.py verify    # check raw files against SHA-256 manifests
+```
+
+Sources, licences and file lists: `docs/data_sources.md`.
+
+## Layout
+
+```
+src/wxhedge/        reusable code (data acquisition; later: validation, indices, pricing, hedging)
+scripts/            runnable stage scripts (scripts/legacy/ = superseded Miami pipeline)
+tests/              unit tests
+docs/               research log, assumptions register, data sources
+data/raw|processed  local only (git-ignored)
+literature/         local PDFs (git-ignored, copyrighted)
+```

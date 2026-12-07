@@ -1,16 +1,31 @@
-# Data files
+# Data (kept local; provenance recorded in data/raw/*/manifest.json + docs/data_sources.md)
 data/raw/*
 data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+*.parquet
+*.zip
+
+# Licensed / copyrighted material: never commit
+literature/
+data/raw/bloomberg/
 
 # Python
 __pycache__/
 *.py[cod]
 .venv/
 venv/
+.pytest_cache/
 
 # Jupyter
 .ipynb_checkpoints/
 
-# Environment variables
+# Environment variables / secrets
 .env
 
+# OS
+.DS_Store
+
+# Build artefacts
+*.egg-info/
+build/

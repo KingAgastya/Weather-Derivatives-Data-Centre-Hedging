@@ -1,0 +1,43 @@
+# Data Sources
+
+Raw files are never modified. Each raw folder carries a `manifest.json` (URL, retrieval time, size, SHA-256), written by `src/esif/acquisition.py`.
+
+## 1. NLR ESIF HPC data centre: PUE dataset (primary)
+- **Title:** NLR HPC Facility Power Usage Effectiveness (PUE) Data
+- **Authors:** Struan Clark, Justin Strelka (National Laboratory of the Rockies)
+- **Published:** 2026-01-29 · **Licence:** CC BY 4.0
+- **Catalogue pages:**
+  - https://data.nlr.gov/submissions/300
+  - https://data.openei.org/submissions/8616 (mirror listing; files hosted on data.nrel.gov / data.nlr.gov)
+- **Files** (as listed on OpenEI, 2026-12-07):
+
+| Resource | Filename |
+|---|---|
+| README | `1769711385-README.md` |
+| Weather, Parquet | `1757105566-esif.influx.buildingData.outside.combined_2.parquet` |
+| Weather, zipped CSV | `1757105566-esif.influx.buildingData.outside.combined.csv.zip` |
+| Power, Parquet | `1757103411-esif.influx.buildingData.PUE.combined.parquet` |
+| Power, zipped CSV | `1757105566-esif.influx.buildingData.PUE.combined.csv.zip` |
+
+- **Local path:** `data/raw/nlr/`
+- **Access status 2026-12-07:** host returning HTTP 503. Files to be downloaded manually and registered with `python scripts/01_acquire_data.py esif --register-only`.
+- **Background:** NREL/TP-2C00-79712 (2021), *Artificial Intelligence for Data Center Operations (AI Ops)*, https://docs.nlr.gov/docs/fy21osti/79712.pdf
+
+## 2. NOAA GHCN-Daily: settlement-station temperatures
+- **Stations:**
+  - Denver Intl AP `USW00003017`: 1994-07-19 onward; 2013 largely missing.
+  - Boulder Muni AP `USW00000160`: 2017-10-25 onward; robustness station.
+- **URL (used):** https://www.ncei.noaa.gov/data/global-historical-climatology-network-daily/access/USW00003017.csv (NCEI, current)
+- **Not used:** AWS mirror `noaa-ghcn-pds/csv/by_station/`, which was stale on 2026-12-07 (data ended 2025-02-06).
+- **Local path:** `data/raw/noaa/` (manifest.json). Values are in tenths of °C.
+
+## 3. NOAA hourly (GHCNh): humidity for wet-bulb indices
+- **URL pattern:** https://www.ncei.noaa.gov/oa/global-historical-climatology-network/hourly/access/by-station/GHCNh_USW00003017_por.psv (≈ 426 MB)
+- Not yet downloaded.
+
+## 4. Pending / requested
+- **CME weather futures and options** (settlements, volume, open interest): via the user's Bloomberg access, at the pricing stage. Licence: no redistribution; stored in git-ignored `data/raw/bloomberg/`.
+- **Electricity tariff:** Xcel Energy (Public Service Co. of Colorado) published tariffs. ASSUMED, not ESIF's actual tariff.
+
+## Superseded
+- **NOAA Global Hourly (ISD), Miami Intl `72202012839`, 2016–2025:** `data/raw/miami/`, `scripts/legacy/`. Not used.
