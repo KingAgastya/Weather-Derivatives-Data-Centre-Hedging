@@ -10,3 +10,4 @@ FIGURES = ROOT / "figures"
 
 RAW_NLR = DATA_RAW / "nlr"
 RAW_NOAA = DATA_RAW / "noaa"
+RAW_TARIFF = DATA_RAW / "tariff"

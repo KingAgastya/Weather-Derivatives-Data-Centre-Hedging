@@ -16,9 +16,11 @@ Every quantity used in the analysis carries a provenance tag:
 | 2 | PUE computed instantaneously | as documented | UNVERIFIED | NLR PUE web page | Check in Stage C |
 | 3 | Timestamp timezone | unknown | — | not documented | Infer in Stage C; asked dataset contact |
 | 4 | Station pressure at Golden | ICAO standard atmosphere at 1,830 m (≈ 81.2 kPa) | ASSUMED | No pressure sensor in the ESIF dataset. NREL SRRL (same campus, mesa top) is 1,828.8 m; ESIF is somewhat lower | **Closed:** 1,730–1,830 m changes wet-bulb by ≤ 0.10 °C |
-| 5 | Electricity tariff | Constant representative $/kWh from the Xcel (PSCo) published general-service schedule, with a sensitivity range | ASSUMED | ESIF tariff and service voltage not public; Xcel PDFs need a browser download | Awaiting PDF from user |
+| 5 | Electricity tariff | PSCo Primary General (2026-10-19): demand $6.68 + $26.77 (summer) / $20.09 (winter) per kW-month; energy $0.032–0.061/kWh (central $0.045) | ASSUMED | `config/tariff_psco_2026-10-19.json`; ESIF schedule, service voltage and standalone billing unknown | SG/TG as sensitivity; Jun–Sep summer ASSUMED |
 | 6 | Settlement station | Denver Intl AP USW00003017 | ASSUMED (design choice) | see research_log 2026-12-07 | — |
 | 7 | Daily average temperature for degree days | (Tmax + Tmin) / 2 | ASSUMED (market convention) | standard exchange degree-day convention; to be confirmed against CME rulebook ch. 403 | To confirm |
 | 8 | ESIF facility representativeness | not representative of chiller-based data centres | — | NREL/TP-2C00-79712 | Limitation |
 | 9 | Settlement-station data gaps | Incomplete months/years excluded; no infilling (Denver 2013 lost) | ASSUMED (design choice) | research_log 2026-12-07 | Revisit if needed |
 | 10 | Temperature trend for pricing | Linear trend in annual mean (+0.48 °C/decade, Denver 1996–2025) | ESTIMATED | scripts/02_process_noaa_daily.py | Test alternative detrending in pricing stage |
+| 11 | Wet-bulb computation | ASHRAE (PsychroLib), T/T_d pair, observed station pressure | ASSUMED (method choice) | NOAA's own wet-bulb runs about 0.3 °C higher (method differs) | Documented; would need specifying in any contract |
+| 12 | Index thresholds | Provisional defaults in `DEFAULT_PARAMS`; final values per the rules in `docs/index_candidates.md` | ASSUMED | pre-registered 2026-12-08 | — |

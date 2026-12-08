@@ -11,7 +11,8 @@
 | 0: Research-design audit | Done (see `docs/research_log.md`) |
 | A: Repo hygiene and documentation | Done |
 | B: Acquisition with provenance | Code done and tested. NOAA daily data acquired. **ESIF files pending** (host offline; manual download needed) |
-| C: Data-quality validation | NOAA settlement stations done; wet-bulb method validated. **ESIF part pending** (needs files) |
+| C: Data-quality validation | NOAA daily + hourly done; wet-bulb validated vs NOAA; tariff transcribed. **ESIF part pending** (needs files) |
+| Index candidates | 25 pre-registered (frozen 2026-12-08); 23 computed for Denver 1995–2026 |
 | D: Weather/power alignment | Not started |
 | E: Exploratory analysis and go/no-go gate | Not started |
 | Exposure model, indices, pricing, hedging, backtest | Not started |
@@ -36,6 +37,9 @@ python scripts/01_acquire_data.py esif --register-only
 python scripts/01_acquire_data.py verify    # check raw files against SHA-256 manifests
 python scripts/02_process_noaa_daily.py     # QC + process settlement-station temperatures
 python scripts/03_psychrometrics_check.py   # wet-bulb pressure/formula sensitivity
+python scripts/01_acquire_data.py noaa-hourly   # GHCNh hourly (~426 MB)
+python scripts/04_process_noaa_hourly.py    # hourly regularisation, wet-bulb, cross-checks
+python scripts/05_compute_indices.py        # pre-registered candidate indices (docs/index_candidates.md)
 ```
 
 Sources, licences and file lists: `docs/data_sources.md`.

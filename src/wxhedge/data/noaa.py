@@ -57,6 +57,56 @@ def load_ghcnd_ncei(path: Path, elements: tuple[str, ...] = ("TMAX", "TMIN")) ->
     return out.sort_index()
 
 
+# Non-temperature GHCN-Daily elements: (output column, scale to output units).
+# Units per the GHCN-Daily readme: PRCP tenths of mm; SNOW, SNWD mm; AWND tenths of m/s;
+# WTxx weather-type flags are "1" when the phenomenon was reported, blank otherwise.
+OTHER_ELEMENTS = {
+    "PRCP": ("prcp_mm", 0.1),
+    "SNOW": ("snow_mm", 1.0),
+    "SNWD": ("snwd_mm", 1.0),
+    "AWND": ("awnd_ms", 0.1),
+    "WT03": ("wt_thunder", None),
+    "WT05": ("wt_hail", None),
+    "WT08": ("wt_smoke_haze", None),
+    "WT10": ("wt_tornado_funnel", None),
+}
+
+
+def load_ghcnd_other(path: Path, elements: tuple[str, ...] = tuple(OTHER_ELEMENTS)) -> pd.DataFrame:
+    """Load non-temperature elements on a complete daily calendar.
+
+    Values with a NOAA quality flag become missing. Weather-type flags are returned
+    as 1.0 where reported and 0.0 elsewhere *within the element's reporting period*
+    (first to last reported date); outside it they are NaN. A 0 means "not reported",
+    which is weaker than "did not occur".
+    """
+    usecols = ["DATE"] + [c for e in elements for c in (e, f"{e}_ATTRIBUTES")]
+    raw = pd.read_csv(path, usecols=lambda c: c in usecols, low_memory=False)
+    raw["DATE"] = pd.to_datetime(raw["DATE"], format="%Y-%m-%d")
+    raw = raw.set_index("DATE").sort_index()
+    cal = pd.date_range(raw.index.min(), raw.index.max(), freq="D", name="date")
+    out = pd.DataFrame(index=cal)
+    for e in elements:
+        col, scale = OTHER_ELEMENTS[e]
+        if e not in raw:
+            out[col] = np.nan
+            continue
+        v = pd.to_numeric(raw[e], errors="coerce")
+        q = _split_attributes(raw[f"{e}_ATTRIBUTES"])["qflag"]
+        v = v.where(q.isna())
+        if scale is None:
+            rep = v.dropna().index
+            flag = pd.Series(np.nan, index=cal)
+            if len(rep):
+                span = (cal >= rep.min()) & (cal <= rep.max())
+                flag[span] = 0.0
+                flag[rep] = 1.0
+            out[col] = flag
+        else:
+            out[col] = v.reindex(cal) * scale
+    return out
+
+
 def clean_daily_temperature(raw: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     """Apply QC rules; return a complete daily calendar and a QC report."""
     df = raw.copy()

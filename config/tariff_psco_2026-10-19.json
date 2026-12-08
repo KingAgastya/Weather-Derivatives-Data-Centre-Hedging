@@ -1,0 +1,42 @@
+{
+  "_provenance": {
+    "source": "Public Service Company of Colorado (Xcel Energy), Electric Rates Summary, effective 2026-10-19",
+    "file": "data/raw/tariff/Electric_Summation_Sheet_All_Rates_10.19.2026.pdf (sha256 in data/raw/tariff/manifest.json)",
+    "values": "'Total Monthly Rate' column: base charge x GRSA (15.33%) + riders (PCCA, DSMCA, ECA, WMA, TCA, TEPA, GMAC, EEAC, RDA) + RESA/CEPR/CEPA",
+    "status": "ASSUMED for ESIF: ESIF is one building on the NLR campus; its actual service voltage, schedule and whether the data centre is separately metered for billing are unknown. Costs computed with this are 'cost if billed standalone under this schedule', not ESIF's actual bill.",
+    "excluded": "franchise fees and taxes (excluded in source document); ECA varies month to month (source note)",
+    "unverified": "summer/winter month definition and on-/off-peak hours are NOT stated in the summary document; see rate book",
+    "transcribed_by": "Claude, 2026-12-08; check against the PDF before publication"
+  },
+  "currency": "USD",
+  "schedules": {
+    "PG": {
+      "name": "Primary General",
+      "service_and_facility_per_month": 1065.45,
+      "distribution_demand_per_kw_month": 6.68,
+      "gt_demand_per_kw_month": {"summer": 26.77, "winter": 20.09},
+      "energy_per_kwh": {"on_peak": 0.06093, "off_peak": 0.03160}
+    },
+    "SG": {
+      "name": "Secondary General, flat demand charge",
+      "service_and_facility_per_month": 105.76,
+      "distribution_demand_per_kw_month": 11.15,
+      "gt_demand_per_kw_month": {"summer": 26.63, "winter": 19.45},
+      "energy_per_kwh": {"flat": 0.03689}
+    },
+    "TG": {
+      "name": "Transmission General",
+      "service_and_facility_per_month": null,
+      "distribution_demand_per_kw_month": null,
+      "gt_demand_per_kw_month": {"summer": 20.55, "winter": 13.81},
+      "energy_per_kwh": {"on_peak": 0.06023, "off_peak": 0.03174}
+    }
+  },
+  "primary_specification": {
+    "schedule": "PG",
+    "rationale": "ESIF IT load is ~2 MW (NREL/TP-2C00-79712); MW-scale loads are typically served at primary voltage. SG and TG are sensitivity cases.",
+    "energy_price_sensitivity_per_kwh": {"low": 0.03160, "central": 0.04500, "high": 0.06093},
+    "central_note": "Central value is a round number between PG off- and on-peak totals, pending on-peak hour definitions; ASSUMED.",
+    "summer_months_assumed": [6, 7, 8, 9]
+  }
+}

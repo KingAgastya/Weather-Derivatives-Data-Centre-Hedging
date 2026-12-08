@@ -47,3 +47,26 @@ NOAA_DAILY_RESOURCES: tuple[Resource, ...] = (
     ghcnd_station(SETTLEMENT_STATION, "GHCN-Daily (NCEI access), Denver Intl AP (settlement station)"),
     ghcnd_station(ROBUSTNESS_STATION, "GHCN-Daily (NCEI access), Boulder Muni AP (robustness station)"),
 )
+
+# --- NOAA GHCN-hourly (GHCNh), period-of-record file per station --------------
+# Pipe-separated; ~426 MB for Denver Intl. Used for hourly temperature, humidity,
+# station pressure and wind (hourly and wet-bulb indices).
+GHCNH_POR = "https://www.ncei.noaa.gov/oa/global-historical-climatology-network/hourly/access/by-station/"
+
+NOAA_HOURLY_RESOURCES: tuple[Resource, ...] = (
+    Resource(
+        filename=f"GHCNh_{SETTLEMENT_STATION}_por.psv",
+        urls=(f"{GHCNH_POR}GHCNh_{SETTLEMENT_STATION}_por.psv",),
+        description="GHCNh hourly period of record, Denver Intl AP (settlement station)",
+        expect_binary=False,
+    ),
+)
+
+# --- Electricity tariff (manual download: Salesforce-hosted, needs a browser) --
+TARIFF_RESOURCES: tuple[Resource, ...] = (
+    Resource(
+        filename="Electric_Summation_Sheet_All_Rates_10.19.2026.pdf",
+        urls=("https://www.xcelenergy.com/company/rates_and_regulations/rates/rate_books",),
+        description="Xcel Energy (PSCo) Colorado electric rate summary as of 2026-10-19; downloaded manually by user",
+    ),
+)

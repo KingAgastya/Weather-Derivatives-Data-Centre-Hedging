@@ -119,3 +119,40 @@ If the weather-associated overhead is economically negligible, the study is expl
   - The ESIF sample spans years with different tariffs, and Xcel's Electric Commodity Adjustment (ECA) changes frequently. The primary specification will therefore use a **constant representative energy price**, with a sensitivity range. That makes L proportional to weather-associated kWh: a volume hedge.
   - The applicable schedule (Secondary, Primary or Transmission General) depends on ESIF's service voltage, which is unknown, so it is ASSUMED.
   - Demand charges are a candidate extension.
+
+---
+
+## 2026-12-08: Electricity tariff transcribed (step 1)
+
+- **Source:** user-downloaded Xcel/PSCo "Electric Rates Summary", effective 2026-10-19 (`data/raw/tariff/`, SHA-256 in manifest). Transcribed to `config/tariff_psco_2026-10-19.json`, with arithmetic checked: subtotal = base × 1.1533 + riders.
+- **Key finding: large general-service schedules are dominated by demand charges.**
+  - Primary General: demand $6.68 (distribution) + $26.77 summer / $20.09 winter (generation & transmission) per kW-month.
+  - Energy only $0.061 on-peak / $0.032 off-peak per kWh, all-in. The on/off-peak gap is entirely the ECA (fuel) rider.
+  - Illustration only: +20 kW sustained over a summer month ≈ 20 × 730 h × $0.045 ≈ $660 of energy, and +20 kW on the monthly peak ≈ 20 × $33.45 ≈ $670 of demand charge.
+- **Methodological consequence:** the exposure L must include a **demand-charge component**: the weather-associated increase in the monthly peak of total facility load, not only kWh. This is a peak (max) quantity, so it is more sensitive to extreme hours. It supports including hourly/peak indices.
+- **Caveat:** ESIF is one building on the NLR campus and is probably not billed standalone. Costs are "as if billed standalone under PG" (ASSUMED). SG and TG are sensitivity cases. The summer-month definition and on-peak hours are not in the summary; Jun–Sep is ASSUMED pending the rate book.
+
+## 2026-12-08: Denver hourly data and wet-bulb (step 2)
+
+- **GHCNh Denver Intl:** 488,656 reports (1994-03 to 2026-12-05).
+  - Regularised to 286,899 clock hours. Rule: nearest hour; prefer a report with both T and T_d, then routine over special, then nearest to the hour.
+  - QC rejected 493 temperature and 293 dew-point values (non-pass ISD/GHCNh quality codes); 2 out-of-bounds pressures.
+  - Temperature coverage ≥ 99.8 % for every full year 1996–2025. **2013 is 100 % complete hourly**, unlike GHCN-Daily, so 2013 daily T_max/T_min could be reconstructed from hourly data if needed (hourly sampling slightly understates true extremes; would be labelled ESTIMATED).
+- **Wet-bulb:** ASHRAE/PsychroLib from T and T_d at **observed** station pressure (80.7 % of hours; median 833.8 hPa) with standard-atmosphere fallback (830 hPa at 1,647 m).
+- **Cross-checks against NOAA's own derived values:**
+  - Hourly, ours − NOAA wet-bulb: mean −0.31 °C, SD 0.17 (n = 226k).
+  - Daily mean, ours − GHCN-Daily AWBT: mean −0.33 °C, SD 0.29 (n = 6.5k).
+  - **Diagnosis:** NOAA's RH is integer-valued and averages 1.4 points above the ASHRAE value from the same T/T_d. NOAA's wet-bulb fits best with a pressure of about 900 hPa (residual mean −0.11 °C), i.e. not station pressure. The offset grows with temperature (−0.14 °C below 0 °C; −0.54 °C above 30 °C).
+  - **Decision:** keep our documented method (ASHRAE, observed pressure). NOAA's derivation is not documented here.
+  - **Contract-design implication:** a wet-bulb contract must specify the exact computation (formula, pressure source, rounding), or settlement is ambiguous by about 0.3–0.5 °C in hot conditions.
+
+## 2026-12-08: Index candidates frozen (step 3)
+
+- Pre-registered list of 25 candidates and the selection protocol: `docs/index_candidates.md`, frozen **before** any ESIF data were seen.
+- Formulas in `wxhedge.features.indices`; 10 hand-calculated tests (28 tests in total across the project, all passing).
+- `scripts/05_compute_indices.py` computed 23 indices for Denver, 1995-03 to 2026-12. Solar is pending SRRL data; drought is discussion only.
+- **Weather-only diagnostics** (no ESIF data; Jun–Sep):
+  - 7 heat indices have ρ ≥ 0.95 with CDD. Wet-bulb indices ρ 0.75–0.80.
+  - 4 principal components explain 90 % of the variance across 21 indices.
+  - The selection contest is effectively among about 4 distinct signals, which limits multiple-testing risk but also limits the possible gain from a multi-index basket.
+- Nov 2026 hourly coverage is 89 % (< 90 % rule), so hourly-based Nov 2026 values are NaN. Recent data may be provisional.

@@ -45,3 +45,17 @@ def test_invalid_inputs_are_nan_not_clipped():
 def test_f_to_c():
     assert ps.f_to_c(212.0) == pytest.approx(100.0)
     assert ps.f_to_c(32.0) == pytest.approx(0.0)
+
+
+def test_array_pressure_matches_scalar():
+    t, rh = np.array([10.0, 30.0]), np.array([40.0, 20.0])
+    arr = ps.wet_bulb_c(t, rh, np.array([P_GOLDEN, P0]))
+    assert arr[0] == pytest.approx(ps.wet_bulb_c(10.0, 40.0, P_GOLDEN))
+    assert arr[1] == pytest.approx(ps.wet_bulb_c(30.0, 20.0, P0))
+
+
+def test_rh_from_dewpoint_roundtrip():
+    t, rh = np.array([5.0, 25.0, 35.0]), np.array([80.0, 50.0, 10.0])
+    td = ps.dew_point_c(t, rh)
+    assert ps.rel_hum_from_dewpoint_pct(t, td) == pytest.approx(rh, abs=0.01)
+    assert np.isnan(ps.rel_hum_from_dewpoint_pct(10.0, 12.0))  # Td > T rejected

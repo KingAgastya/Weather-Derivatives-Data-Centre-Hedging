@@ -47,24 +47,39 @@ def _apply(fn, t, rh, ok, *args):
     out = np.full(t.shape, np.nan)
     if ok.any():
         vec = np.frompyfunc(fn, 2 + len(args), 1)
+        args = [np.broadcast_to(np.asarray(a, dtype=float), t.shape)[ok] for a in args]
         out[ok] = vec(t[ok], rh[ok] / 100.0, *args).astype(float)
     return out
 
 
-def wet_bulb_c(t_c, rh_pct, pressure_pa: float):
-    """Thermodynamic wet-bulb temperature (°C).
+def wet_bulb_c(t_c, rh_pct, pressure_pa):
+    """Thermodynamic wet-bulb temperature (°C). ``pressure_pa``: scalar or array (Pa).
 
     Invalid inputs (NaN, RH <= 0 or RH > 100) return NaN rather than being
     silently clipped. Clipping is a data-cleaning decision made upstream.
     """
     t, rh, ok = _prep(t_c, rh_pct)
-    return _apply(psychrolib.GetTWetBulbFromRelHum, t, rh, ok, float(pressure_pa))
+    p = np.broadcast_to(np.asarray(pressure_pa, dtype=float), t.shape)
+    return _apply(psychrolib.GetTWetBulbFromRelHum, t, rh, ok & np.isfinite(p), p)
 
 
 def dew_point_c(t_c, rh_pct):
     """Dew-point temperature (°C); pressure-independent."""
     t, rh, ok = _prep(t_c, rh_pct)
     return _apply(psychrolib.GetTDewPointFromRelHum, t, rh, ok)
+
+
+def rel_hum_from_dewpoint_pct(t_c, td_c):
+    """Relative humidity (%) from dry-bulb and dew point (ASHRAE saturation pressure)."""
+    t = np.asarray(t_c, dtype=float)
+    td = np.asarray(td_c, dtype=float)
+    t, td = np.broadcast_arrays(t, td)
+    ok = np.isfinite(t) & np.isfinite(td) & (td <= t)
+    out = np.full(t.shape, np.nan)
+    if ok.any():
+        vec = np.frompyfunc(psychrolib.GetRelHumFromTDewPoint, 2, 1)
+        out[ok] = vec(t[ok], td[ok]).astype(float) * 100.0
+    return out
 
 
 def stull_wet_bulb_c(t_c, rh_pct):

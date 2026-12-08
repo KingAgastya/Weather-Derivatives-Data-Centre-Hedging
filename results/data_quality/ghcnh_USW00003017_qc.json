@@ -1,0 +1,111 @@
+{
+  "reports": 488656,
+  "rejected_by_qc": {
+    "temp_c": 493,
+    "dewpoint_c": 293,
+    "station_pressure_hpa": 9,
+    "rh_noaa_pct": 105,
+    "twb_noaa_c": 83,
+    "wind_ms": 226
+  },
+  "pass_codes": [
+    "",
+    "0",
+    "1",
+    "4",
+    "5",
+    "9"
+  ],
+  "report_types": {
+    "FM15": 264591,
+    "": 84497,
+    "FM12": 59377,
+    "FM16": 48693,
+    "SYMT": 15377,
+    "SAO": 12282,
+    "SAOSP": 2368,
+    "SYSA": 1462,
+    "FM94_1": 8,
+    "AUTO": 1
+  },
+  "physical_checks": {
+    "temp_c_out_of_bounds": 0,
+    "dewpoint_c_out_of_bounds": 0,
+    "station_pressure_hpa_out_of_bounds": 2,
+    "wind_ms_out_of_bounds": 0,
+    "dewpoint_above_temp": 0
+  },
+  "hours_total": 286899,
+  "span_utc": [
+    "1994-03-14 17:00:00+00:00",
+    "2026-12-05 19:00:00+00:00"
+  ],
+  "hours_with_temp": 280075,
+  "hours_with_twb": 280065,
+  "share_twb_using_observed_pressure": 0.807,
+  "standard_pressure_pa_fallback": 83041,
+  "observed_pressure_hpa": {
+    "median": 833.8,
+    "p01": 817.4,
+    "p99": 844.4
+  },
+  "temp_coverage_by_year": {
+    "1994": 0.259,
+    "1995": 0.84,
+    "1996": 1.0,
+    "1997": 1.0,
+    "1998": 1.0,
+    "1999": 1.0,
+    "2000": 1.0,
+    "2001": 1.0,
+    "2002": 1.0,
+    "2003": 1.0,
+    "2004": 1.0,
+    "2005": 0.999,
+    "2006": 1.0,
+    "2007": 1.0,
+    "2008": 0.998,
+    "2009": 0.999,
+    "2010": 0.999,
+    "2011": 1.0,
+    "2012": 1.0,
+    "2013": 1.0,
+    "2014": 1.0,
+    "2015": 1.0,
+    "2016": 1.0,
+    "2017": 1.0,
+    "2018": 1.0,
+    "2019": 1.0,
+    "2020": 1.0,
+    "2021": 1.0,
+    "2022": 1.0,
+    "2023": 1.0,
+    "2024": 1.0,
+    "2025": 0.998,
+    "2026": 0.985
+  },
+  "xcheck_hourly_ours_minus_noaa_twb_c": {
+    "n": 226008,
+    "mean": -0.307,
+    "sd": 0.171,
+    "mae": 0.309,
+    "p01": -0.641,
+    "p99": 0.024
+  },
+  "xcheck_hourly_ours_minus_noaa_rh_pct": {
+    "n": 280064,
+    "mean": -1.38,
+    "sd": 1.49,
+    "mae": 1.442,
+    "p01": -4.882,
+    "p99": 0.433
+  },
+  "xcheck_daily_ours_minus_ghcnd_awbt_c": {
+    "n": 6536,
+    "mean": -0.328,
+    "sd": 0.29,
+    "mae": 0.361,
+    "p01": -0.839,
+    "p99": 0.384
+  }
+}

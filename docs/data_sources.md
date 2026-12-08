@@ -31,13 +31,14 @@ Raw files are never modified. Each raw folder carries a `manifest.json` (URL, re
 - **Not used:** AWS mirror `noaa-ghcn-pds/csv/by_station/`, which was stale on 2026-12-07 (data ended 2025-02-06).
 - **Local path:** `data/raw/noaa/` (manifest.json). Values are in tenths of °C.
 
-## 3. NOAA hourly (GHCNh): humidity for wet-bulb indices
-- **URL pattern:** https://www.ncei.noaa.gov/oa/global-historical-climatology-network/hourly/access/by-station/GHCNh_USW00003017_por.psv (≈ 426 MB)
-- Not yet downloaded.
+## 3. NOAA hourly (GHCNh): humidity, pressure, wind for hourly and wet-bulb indices
+- **URL:** https://www.ncei.noaa.gov/oa/global-historical-climatology-network/hourly/access/by-station/GHCNh_USW00003017_por.psv (425,893,421 bytes; downloaded 2026-12-08; period 1994-03 to 2026-12-05)
+- **Local path:** `data/raw/noaa/` (manifest.json). Processed by `scripts/04_process_noaa_hourly.py`.
 
 ## 4. Pending / requested
 - **CME weather futures and options** (settlements, volume, open interest): via the user's Bloomberg access, at the pricing stage. Licence: no redistribution; stored in git-ignored `data/raw/bloomberg/`.
-- **Electricity tariff:** Xcel Energy (Public Service Co. of Colorado) published tariffs. ASSUMED, not ESIF's actual tariff.
+- **Electricity tariff:** obtained. Xcel/PSCo Electric Rates Summary, effective 2026-10-19, downloaded manually by the user from https://www.xcelenergy.com/company/rates_and_regulations/rates/rate_books into `data/raw/tariff/`. Transcribed to `config/tariff_psco_2026-10-19.json`. ASSUMED for ESIF.
+- **NREL SRRL solar irradiance:** needed for candidate C23; not yet sourced.
 
 ## Superseded
 - **NOAA Global Hourly (ISD), Miami Intl `72202012839`, 2016–2025:** `data/raw/miami/`, `scripts/legacy/`. Not used.
