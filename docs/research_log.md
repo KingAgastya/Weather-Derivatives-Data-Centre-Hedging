@@ -259,3 +259,90 @@ If the weather-associated overhead is economically negligible, the study is expl
   2. **Weather risk = deviation from the calendar-month normal.** A predictable seasonal schedule is not hedgeable risk.
   3. **Bracketing:** the true monthly-anomaly response lies between the within-month estimate (may miss responses to sustained month-long heat) and the cross-season estimate (contaminated by schedules). The preliminary gate figure ($74/summer-month SD in R4) used a cross-season curve, so it is likely an **upper bound**. This strengthens the immaterial-exposure finding.
   4. Regimes are short after 2023 (R2 3.0k, R3 4.4k, R4 6.1k, R5 5.9k hours), so regime-specific weather responses after 2023 rest on ~1 summer each.
+
+---
+
+## 2026-12-09: Sample split and exposure definition (fixed before any hedge is estimated)
+
+Recorded **before** any hedge ratio, index threshold or exposure model is estimated. Inputs used to make these choices: data coverage counts and the EDA (which motivated the exposure *definition*, not any parameter). No hedge performance was looked at.
+
+### Usable sample (coverage, not outcomes)
+- **Complete day:** a local-standard-time (MST) day with ≥ 22 valid hours of `overhead_kw`. Day totals are scaled to 24 h.
+
+| Regime | Complete days |
+|---|---|
+| R1 | 1,740 |
+| R2 | 119 |
+| R3 | 179 |
+| R4 | 248 |
+| R5 | 243 |
+
+- **Monthly coverage is patchy in R1.** Only 39 R1 months have ≥ 90 % of hours, so a whole-month completeness rule would discard too much.
+- **Usable month:** ≥ 15 complete days.
+  - Monthly exposure is the **full-month equivalent**: mean daily value over complete days × days in month.
+  - The index is the **actual full-month contract value** (`indices_monthly.parquet`), as a real contract would settle.
+  - Missing days add noise to the exposure, which lowers measured effectiveness (conservative). They cannot create spurious correlation, because the index does not depend on which days are missing.
+  - **Robustness:** ≥ 25 complete days.
+- **Usable months under this rule:**
+
+| Regime | Usable months |
+|---|---|
+| R1 | 62 (19 Jun–Sep) |
+| R2 | 4 |
+| R3 | 7 |
+| R4 | 9 |
+| R5 | 8 |
+
+### Split (changed from the earlier 2016–2022 / 2023–2025 proposal)
+- **Primary analysis is R1 only**, 2016-06-12 to 2023-05-05: the only regime long enough to estimate a hedge.
+  - Earlier proposal, now rejected: test on 2023–2025. That would test an R1-trained hedge on four different facility configurations (IT ×2–3, HVAC load ×15), confounding hedge quality with structural change.
+- **Train:** 2016-06-12 to 2020-12-31. That is 1,147 complete days and 40 usable months.
+- **Test:** 2021-01-01 to 2023-05-05. That is 593 complete days and 22 usable months.
+  - Test summer months are few (≈ 6), so the test is low-powered. Results get bootstrap CIs and are described as such.
+- **Robustness:** leave-one-year-out (blocked by calendar year) within R1.
+- **Secondary, descriptive:** R2–R5 (2023-05-06 to 2025-08). Do hedges designed on R1 survive a facility reconfiguration, unscaled and scaled per MW of IT? This is a test of *model risk from structural change*, not of hedge quality.
+
+### Exposure (what is hedged)
+- **Boundary:** total overhead = `cooling + hvac + pump + plug_and_light` (EDA: components offset; cooling alone overstates exposure).
+- **Prices:** held fixed at the 2026-10-19 PSCo Primary General tariff for every month (assumed). This isolates *volume* risk from weather; tariff changes over time are not weather risk.
+  1. **Energy:** overhead kWh × $0.045/kWh (central; sensitivity $0.0316 / $0.06093).
+  2. **Demand (allocation assumption):** overhead kW in the hour of the month's facility (`total_kw`) peak × ($6.68 + $26.77 summer / $20.09 winter) per kW-month.
+     - Uses hourly data; the tariff bills on 15-min peaks, so this is approximate.
+     - Over observed hours only.
+  - Report energy-only and energy + demand separately.
+- **Weather risk = deviation from what is known in advance:** calendar month and IT load.
+  - The hedge regression is `C_t = α_month + b·IT_t + h·P_t + e_t`, fitted on training months. Equivalent to hedging anomalies.
+  - **Hedge effectiveness in test:** VR = 1 − Var(e | trained h) / Var(e | h = 0). Both use the training-fitted α, b, so no test information is used.
+- **Circularity safeguard:** the hedged quantity C_t is **observed** cost, never model output.
+  - The physical exposure model (daily overhead vs. weather) is used only for (a) geographical-basis decomposition (on-site vs. Denver weather) and (b) extending exposure over 30 years of Denver weather for pricing/CVaR scenarios. Those uses are labelled **modelled**.
+- **Per-MW reporting:** exposure and hedge ratios are also reported per MW of mean IT load, for scaling. Whether weather sensitivity actually scales with IT is tested on R2–R5, not assumed.
+
+### Revision, same day: new regime R1b, split moved (still before any hedge estimation)
+- **What triggered it:** building the exposure table showed R1 test months with mean overhead 44.6 kW vs. 31.8 kW in training, and unexplained monthly cost SD $910 vs. $202. That is a descriptive statistic of the exposure; **no hedge, index correlation or hedge ratio had been computed.**
+- **Diagnosis: `pump_kw` operating change.**
+  - From the week of **2022-05-09**, pump power toggles between ~20 and ~40 kW; from 2023-01 it sits at ~35–37 kW even on sub-zero days.
+  - Before that, daily pump power was 6–10 kW on cold days, and share of hours > 30 kW was ≤ 2 %/year in 2016–2021, vs. 28 % in 2022 and 69 % in 2023.
+  - IT load did not change, and the step appears at all temperatures, so it is not a weather response.
+  - Cause unknown; not attributed to any specific system change (unverified).
+- **New regime R1b** = 2022-05-09 to 2023-05-05 (`REGIME_STARTS`). It joins R2–R5 in the secondary "structural change" set.
+- **Revised split (supersedes the one above):**
+
+| | Window | Usable months | Summer months |
+|---|---|---|---|
+| Train | 2016-06-12 to 2019-12-31 | 30 | 11 |
+| Test | 2020-01-01 to 2022-05-08 | 22 | 5 |
+
+  - Rejected alternative: train to 2020-12, test 2021-01 to 2022-05-08. That would leave only 12 test months and 3 summers.
+  - Robustness unchanged: leave-one-year-out within R1 (2016–2022-05).
+- **Exposure size after the revision** (`results/exposure/exposure_summary.csv`, central price):
+
+| Sample | Mean total overhead cost / month | Unexplained SD (after calendar month + IT) | Per MW of IT |
+|---|---|---|---|
+| Train (R1) | $2,124 | $218 | $216 |
+| Test (R1) | $2,266 | $253 | $216 |
+
+  - Train and test are now consistent.
+  - The demand component (overhead at the facility-peak hour) is more variable than the energy component (residual SD $176 vs. $92 in train). Much of it is likely timing noise, not weather. To be tested.
+  - "Unexplained SD" is the **ceiling** on what any weather hedge could remove. The weather part is some fraction of it.
+- **Effect on EDA numbers:** the R1 within-month response of total overhead (30 °C vs. 15 °C day) falls from +3.3 kW to **+1.5 kW** once R1b is excluded, so part of the earlier figure was the 2022 pump change. R4/R5 numbers are unchanged. `results/eda/` has been regenerated.
+- **Observed, worth keeping:** R1's weather response is not stationary even before R1b. The summer pump response grows from 2016 (hot-day median ~11 kW) to 2021 (~22 kW), alongside the IT increase in late 2018. A hedge ratio trained on 2016–2019 may under-hedge 2020–2022. Per-MW scaling is one candidate fix; it will be tested, not assumed.

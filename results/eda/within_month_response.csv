@@ -1,8 +1,8 @@
 regime,component,days,day30_vs_day15_kw,day0_vs_day5_kw
-R1,cooling_kw,2146,-0.56,0.62
-R1,pump_kw,2146,3.56,-1.18
-R1,hvac_kw,2146,-0.24,-0.29
-R1,overhead_kw,2146,3.28,-0.1
+R1,cooling_kw,1826,-1.48,0.64
+R1,pump_kw,1826,2.37,-1.19
+R1,hvac_kw,1826,0.09,-0.39
+R1,overhead_kw,1826,1.47,-0.13
 R4,cooling_kw,262,8.67,0.23
 R4,pump_kw,262,0.19,0.83
 R4,hvac_kw,262,-7.89,-0.19

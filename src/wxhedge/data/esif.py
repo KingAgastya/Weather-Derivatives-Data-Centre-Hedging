@@ -103,14 +103,16 @@ def anomalies_by_year(df: pd.DataFrame) -> pd.DataFrame:
 # research_log 2026-12-09). Dates are UTC days; each regime starts on its date.
 # ---------------------------------------------------------------------------
 REGIME_STARTS = {
-    "R1": "2016-01-01",  # IT ~0.9-1.3 MW
+    "R1": "2016-01-01",  # IT ~0.9-1.4 MW
+    "R1b": "2022-05-09",  # pump_kw step (~20 -> ~37 kW at all temperatures); IT unchanged
     "R2": "2023-05-06",  # IT step to ~1.9 MW
     "R3": "2023-09-14",  # IT step to ~3.4 MW
     "R4": "2024-03-28",  # hvac_kw step ~12 -> ~180 kW, independent of IT load
     "R5": "2024-12-20",  # hvac_kw step ~180 -> ~110 kW
 }
 REGIME_LABELS = {
-    "R1": "R1 2016-06 to 2023-05 (IT ~1.1 MW)",
+    "R1": "R1 2016-06 to 2022-05 (IT ~1.1 MW)",
+    "R1b": "R1b 2022-05 to 2023-05 (IT ~1.2 MW, pumps ~37 kW)",
     "R2": "R2 2023-05 to 2023-09 (IT ~1.9 MW)",
     "R3": "R3 2023-09 to 2024-03 (IT ~3.4 MW)",
     "R4": "R4 2024-03 to 2024-12 (IT ~2.9 MW, HVAC ~180 kW)",

@@ -4,8 +4,10 @@ from wxhedge.data.esif import interval_mean_of_point_series, regime_labels
 
 
 def test_regime_boundaries():
-    idx = pd.DatetimeIndex(["2023-05-05 23:00", "2023-05-06 00:00", "2024-03-28 00:00", "2024-12-20 00:00"], tz="UTC")
-    assert regime_labels(idx).tolist() == ["R1", "R2", "R4", "R5"]
+    idx = pd.DatetimeIndex(
+        ["2022-05-08 23:00", "2022-05-09 00:00", "2023-05-06 00:00", "2024-03-28 00:00", "2024-12-20 00:00"], tz="UTC"
+    )
+    assert regime_labels(idx).tolist() == ["R1", "R1b", "R2", "R4", "R5"]
 
 
 def test_interval_mean():
