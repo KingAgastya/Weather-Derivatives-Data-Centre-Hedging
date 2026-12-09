@@ -15,7 +15,9 @@
 | Index candidates | 25 pre-registered (frozen 2026-12-08); 23 computed for Denver 1995–2026 |
 | D: Weather/power alignment | Done (`data/processed/esif_hourly_aligned.parquet`, regimes R1–R5) |
 | E: Exploratory analysis and go/no-go gate | Done: exposure is economically small, so the study is framed as hedge effectiveness / basis risk per MW |
-| Exposure model, indices, pricing, hedging, backtest | Not started |
+| Exposure definition and train/test split | Done (`wxhedge.exposure`; regimes R1, R1b, R2–R5) |
+| Index contest (23 candidates + LASSO basket) | Done: null result. Weather explains ≈ 1–2 % of ESIF overhead-cost risk; no index beats CDD or zero out of sample |
+| Pricing, hedge optimisation, chiller-site comparison | Not started |
 
 ## Setup
 
@@ -43,6 +45,9 @@ python scripts/05_compute_indices.py        # pre-registered candidate indices (
 python scripts/06_validate_esif.py          # ESIF third-party file: checks, gaps, timezone, regimes
 python scripts/07_align_esif.py             # hourly ESIF power + on-site weather + Denver weather
 python scripts/08_eda_figures.py            # EDA figures (figures/) and tables (results/eda/)
+python scripts/09_build_exposure.py         # monthly observed overhead-cost exposure
+python scripts/10_index_contest.py          # index contest: grids, test VR, bootstrap CIs, LASSO basket
+python scripts/11_contest_diagnostics.py    # signal-to-noise ceiling and wrong-year placebo
 ```
 
 Sources, licences and file lists: `docs/data_sources.md`.

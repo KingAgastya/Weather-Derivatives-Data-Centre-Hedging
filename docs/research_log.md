@@ -346,3 +346,107 @@ Recorded **before** any hedge ratio, index threshold or exposure model is estima
   - "Unexplained SD" is the **ceiling** on what any weather hedge could remove. The weather part is some fraction of it.
 - **Effect on EDA numbers:** the R1 within-month response of total overhead (30 °C vs. 15 °C day) falls from +3.3 kW to **+1.5 kW** once R1b is excluded, so part of the earlier figure was the 2022 pump change. R4/R5 numbers are unchanged. `results/eda/` has been regenerated.
 - **Observed, worth keeping:** R1's weather response is not stationary even before R1b. The summer pump response grows from 2016 (hot-day median ~11 kW) to 2021 (~22 kW), alongside the IT increase in late 2018. A hedge ratio trained on 2016–2019 may under-hedge 2020–2022. Per-MW scaling is one candidate fix; it will be tested, not assumed.
+
+---
+
+## 2026-12-09: Index contest protocol details (recorded before running it)
+
+### Regression (revises "α_month" above, before any estimate; reason: degrees of freedom)
+- With 30 training months, 12 calendar-month dummies + IT + intercept + index leaves ~16 degrees of freedom. The month effects would be estimated from 2–3 observations each.
+- **Primary:** `C_t = s(t) + b·IT_t + h·A_t + e_t`.
+  - `s(t)` = intercept + annual and semi-annual harmonics (sin/cos of 2πm/12 and 4πm/12).
+  - `A_t` = index **anomaly**: monthly index − its 1995–2019 mean for that calendar month at Denver.
+  - A_t has zero expected value by construction, so h is identified only from weather *surprises*, like a contract struck at the expected index.
+- **Robustness:** 12 calendar-month dummies instead of s(t).
+- **Exposure:** primary = `total_cost` (energy + demand), central price. Also reported: `energy_cost` alone.
+- **Contract design:** a year-round strip of monthly contracts, one hedge ratio per index. Summer-only indices are 0 (anomaly ≈ 0) in winter, so they simply do nothing there.
+
+### Effectiveness measures
+- **In training:** in-sample VR = 1 − SSR(with index) / SSR(without index), same s(t) and IT terms.
+- **In test:** all coefficients frozen from training.
+  - e₀ = test cost − no-hedge training fit; e_h = test cost − hedged training fit.
+  - **VR_test = 1 − Var(e_h)/Var(e₀)** (primary; a level shift is not hedgeable risk). The MSE version is also reported.
+  - VR can be negative: a hedge that adds risk.
+- **Uncertainty:** 2,000 bootstrap resamples of test months (iid; block length 3 as robustness).
+  - Comparisons with A01 are **paired** (same resamples).
+  - **Report:** VR_test, 90 % CI, P(VR > VR_A01).
+- **Costs:** contracts are not yet priced. This stage reports *gross* effectiveness; the "beats A01 after OTC cost" test happens at the pricing stage.
+
+### Parameter grids (≤ 5 values; chosen by training in-sample VR)
+
+| Parameter | Index | Values |
+|---|---|---|
+| `tmax_base_c` | A02 | 26, 28, 30, 32, 34 |
+| `tmin_base_c` | A03 | 8, 10, 12, 14, 16 |
+| `cdh_base_c` | A04 | 14, 18, 22, 26, 30 |
+| `hot_day_tmax_c` | A06, A07 | 29.0, 30.5, 32.2, 34.0, 35.5 |
+| `wbdd_base_c` | B12 | 6, 8, 10, 12, 14 |
+| `wbdh_base_c` | B13 | 8, 10, 12, 15, 18 |
+| `dpdd_base_c` | B15 | 0, 4, 7, 10, 13 |
+| `dryhot_t_c` × `dryhot_rh_pct` | B17 | {24, 27, 30} × {15, 20, 30} |
+| `calm_wind_ms` | C18 | 0.5, 1.0, 1.5, 2.0, 3.0 |
+| `freeze_c` | C20 | −20, −15, −10, −5, 0 |
+
+- **Fixed:**
+  - A01, C19: 65 °F.
+  - B16: 72.
+  - A08 min run: 3 days.
+  - A05, A10, A11, C21, C22, C24 have no parameters.
+- **A08 threshold:** 95th percentile of Denver Jun–Sep T_max over the training window (2016-06-12 to 2019-12-31).
+- **A09 switch-over (physics rule):**
+  - Breakpoint of daily R1-training `cooling_kw` vs. on-site daily mean temperature: two-segment fit, breakpoint on a 1 °C grid 8–24 °C, days ≥ 5 °C (to exclude the trace-heater cold side).
+  - Hedge performance is not used.
+  - Converted to the Denver scale by subtracting the training-window mean ESIF−Denver temperature difference.
+
+### Basket
+- LASSO on standardised index anomalies (training months), with s(t) and IT unpenalised (partialled out first).
+- λ chosen by leave-one-year-out CV within training; then refit by OLS on the selected indices ("relaxed LASSO") to give hedge ratios.
+- Code: own coordinate-descent implementation (no extra dependency), unit-tested against a closed-form case.
+- Indices with incomplete training coverage are excluded from the basket. C21 snowfall is excluded too: its summer SNOW reports are missing.
+
+---
+
+## 2026-12-09: Index contest results (step 4): a well-identified null
+
+Scripts: `scripts/10_index_contest.py`, `scripts/11_contest_diagnostics.py`. Outputs: `results/contest/`. All 23 computable candidates are reported (C23, C25 not computed).
+
+### Rule-based parameters (training only)
+- **A08:** heatwave threshold = 36.1 °C (95th percentile of Denver Jun–Sep T_max, 2016-06-12 to 2019-12-31).
+- **A09:** breakpoint of daily `cooling_kw` vs. on-site temperature = 13 °C. Minus the ESIF−Denver offset (+1.24 °C), that gives **11.8 °C** at Denver.
+- **Grid choices** (best training VR; `grid_training_vr.csv`): A02 32 °C, A03 16 °C, A04 14 °C, A06/A07 34.0/32.2 °C, B12 14 °C, B13 18 °C, B15 0 °C, B17 24 °C/15 %, C18 3.0 m/s, C20 0 °C. Several land on a grid edge, consistent with fitting noise.
+
+### Main result (total cost, harmonic baseline, train 30 months → test 22 months)
+- **CDD (A01) benchmark:** VR_train 1.7 %, **VR_test 1.0 %** (90 % CI −8 % to +8 %).
+- **No candidate is reliably better than A01 or than zero.**
+  - Test VR ranges from −12 % (A11) to +14 % (C18 calm hours, CI −8 % to +28 %, P(beats A01) = 0.88). Every 90 % CI contains 0.
+  - Leave-one-year-out across all R1: VR between −12 % and +18 % (C22 precipitation). The leaders differ by specification:
+    - month dummies: C18, A10;
+    - energy-only cost: A06;
+    - ≥ 25-day months: C22, C20.
+  - No index leads consistently.
+- **LASSO basket:** selected one index, A11 (within-month temperature SD), with a *negative* hedge ratio. **VR_test −12 %.** The basket does not beat CDD.
+
+### Why the null is informative, not just underpowered
+1. **Signal-to-noise** (`diagnostics_signal.csv`):
+   - Within a month, daily Denver temperature adds only 9 % explanatory power for daily overhead energy (869 training days).
+   - Aggregated to months, the implied weather-driven energy cost has SD **$10** (within-month response) to **$13** (cross-season response).
+   - The unexplained monthly cost has SD **$90** (energy) and **$230** (energy + demand).
+   - Even a *perfect* weather index could therefore remove at most ≈ **1–2 %** of energy-cost risk and ≈ **0.3 %** of total-cost risk.
+   - The contest outcome is what the physics predicts.
+2. **Placebo** (`diagnostics_placebo*.csv`):
+   - Training VR of real weather vs. the same calendar months from 20 wrong years: mean across indices 6.6 % real vs. 4.3 % placebo. The real mean is exceeded by 2 of 20 placebo shifts, so p ≈ 0.14, not significant.
+   - **CDD: real 1.7 % vs. placebo median 2.1 %.**
+   - A few indices beat all or almost all placebos *in training* (A08, A11; A05, A10, C19 at 5 %). That is about what chance gives across 22 indices, and none of them held up in test.
+3. **Where the non-weather variance comes from (observed):**
+   - Most monthly variation is not weather: the demand component (overhead at the hour of the facility peak), IT-driven pump and cooling activity, and operating changes.
+   - Only 9 % of *daily* overhead variation within a month is linked to temperature.
+
+### Interpretation for the paper
+- **ESIF answer to the research question.** At a chiller-free, warm-water-cooled facility, **weather-index hedging of overhead cost is ineffective**: not because indices are badly designed, but because weather accounts for ≈ 1–2 % of overhead-cost risk.
+- **Basket vs. CDD.** The CDD-vs-basket question cannot be discriminated here: every index is near zero.
+- **Implication for the comparative extension.** Weather-index hedging can only matter where weather drives a large share of cost variation (chiller plants, hot-humid climates). That is the motivation for the simulated chiller-site comparison (step 8), where basket vs. CDD can be tested with meaningful signal.
+- **Caveats:**
+  - 22 test months with 5 summers.
+  - Third-party hourly data.
+  - Tariff assumed.
+  - The demand component is an allocation assumption. Its noise dominates total-cost risk, and energy-only results lead to the same conclusion.

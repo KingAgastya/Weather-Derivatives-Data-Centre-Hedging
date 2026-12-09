@@ -1,0 +1,72 @@
+variant,index,param,vr_train,n_train
+A01_cdd_avg,A01_cdd_avg,fixed/rule,0.0170,30
+A05_mean_temp,A05_mean_temp,fixed/rule,0.1072,30
+A08_heatwave_days,A08_heatwave_days,fixed/rule,0.0021,30
+A09_hours_above_switch,A09_hours_above_switch,fixed/rule,0.0725,30
+A10_mean_dtr,A10_mean_dtr,fixed/rule,0.1396,30
+A11_temp_sd,A11_temp_sd,fixed/rule,0.1696,30
+B14_mean_daily_max_twb,B14_mean_daily_max_twb,fixed/rule,0.0686,30
+B16_thi_hours,B16_thi_hours,fixed/rule,0.0035,30
+C19_hdd,C19_hdd,fixed/rule,0.1080,30
+C21_snowfall,C21_snowfall,fixed/rule,0.0719,30
+C22_precip,C22_precip,fixed/rule,0.1500,30
+C24_smoke_haze_days,C24_smoke_haze_days,fixed/rule,0.0175,30
+A02_cdd_max@26,A02_cdd_max,tmax_base_c=26,0.0284,30
+A02_cdd_max@28,A02_cdd_max,tmax_base_c=28,0.0310,30
+A02_cdd_max@30,A02_cdd_max,tmax_base_c=30,0.0462,30
+A02_cdd_max@32,A02_cdd_max,tmax_base_c=32,0.0671,30
+A02_cdd_max@34,A02_cdd_max,tmax_base_c=34,0.0429,30
+A03_warm_nights@8,A03_warm_nights,tmin_base_c=8,0.0051,30
+A03_warm_nights@10,A03_warm_nights,tmin_base_c=10,0.0045,30
+A03_warm_nights@12,A03_warm_nights,tmin_base_c=12,0.0158,30
+A03_warm_nights@14,A03_warm_nights,tmin_base_c=14,0.0547,30
+A03_warm_nights@16,A03_warm_nights,tmin_base_c=16,0.0757,30
+A04_cdh@14,A04_cdh,cdh_base_c=14,0.0565,30
+A04_cdh@18,A04_cdh,cdh_base_c=18,0.0515,30
+A04_cdh@22,A04_cdh,cdh_base_c=22,0.0421,30
+A04_cdh@26,A04_cdh,cdh_base_c=26,0.0256,30
+A04_cdh@30,A04_cdh,cdh_base_c=30,0.0118,30
+A06_hot_days@29.0,A06_hot_days,hot_day_tmax_c=29.0,0.0013,30
+A07_longest_hot_run@29.0,A07_longest_hot_run,hot_day_tmax_c=29.0,0.0006,30
+A06_hot_days@30.5,A06_hot_days,hot_day_tmax_c=30.5,0.0266,30
+A07_longest_hot_run@30.5,A07_longest_hot_run,hot_day_tmax_c=30.5,0.0284,30
+A06_hot_days@32.2,A06_hot_days,hot_day_tmax_c=32.2,0.0230,30
+A07_longest_hot_run@32.2,A07_longest_hot_run,hot_day_tmax_c=32.2,0.0474,30
+A06_hot_days@34.0,A06_hot_days,hot_day_tmax_c=34.0,0.0870,30
+A07_longest_hot_run@34.0,A07_longest_hot_run,hot_day_tmax_c=34.0,0.0073,30
+A06_hot_days@35.5,A06_hot_days,hot_day_tmax_c=35.5,0.0451,30
+A07_longest_hot_run@35.5,A07_longest_hot_run,hot_day_tmax_c=35.5,0.0000,30
+B12_wbdd@6,B12_wbdd,wbdd_base_c=6,0.0000,30
+B12_wbdd@8,B12_wbdd,wbdd_base_c=8,0.0047,30
+B12_wbdd@10,B12_wbdd,wbdd_base_c=10,0.0054,30
+B12_wbdd@12,B12_wbdd,wbdd_base_c=12,0.0000,30
+B12_wbdd@14,B12_wbdd,wbdd_base_c=14,0.0363,30
+B13_wbdh@8,B13_wbdh,wbdh_base_c=8,0.0002,30
+B13_wbdh@10,B13_wbdh,wbdh_base_c=10,0.0018,30
+B13_wbdh@12,B13_wbdh,wbdh_base_c=12,0.0000,30
+B13_wbdh@15,B13_wbdh,wbdh_base_c=15,0.0079,30
+B13_wbdh@18,B13_wbdh,wbdh_base_c=18,0.0129,30
+B15_dpdd@0,B15_dpdd,dpdd_base_c=0,0.0380,30
+B15_dpdd@4,B15_dpdd,dpdd_base_c=4,0.0077,30
+B15_dpdd@7,B15_dpdd,dpdd_base_c=7,0.0002,30
+B15_dpdd@10,B15_dpdd,dpdd_base_c=10,0.0046,30
+B15_dpdd@13,B15_dpdd,dpdd_base_c=13,0.0021,30
+C18_calm_hours@0.5,C18_calm_hours,calm_wind_ms=0.5,0.0001,30
+C18_calm_hours@1.0,C18_calm_hours,calm_wind_ms=1.0,0.0001,30
+C18_calm_hours@1.5,C18_calm_hours,calm_wind_ms=1.5,0.0433,30
+C18_calm_hours@2.0,C18_calm_hours,calm_wind_ms=2.0,0.0438,30
+C18_calm_hours@3.0,C18_calm_hours,calm_wind_ms=3.0,0.0566,30
+C20_freeze_hours@-20,C20_freeze_hours,freeze_c=-20,0.0063,30
+C20_freeze_hours@-15,C20_freeze_hours,freeze_c=-15,0.0007,30
+C20_freeze_hours@-10,C20_freeze_hours,freeze_c=-10,0.0262,30
+C20_freeze_hours@-5,C20_freeze_hours,freeze_c=-5,0.0883,30
+C20_freeze_hours@0,C20_freeze_hours,freeze_c=0,0.0931,30
+B17_dry_hot_hours@24/15,B17_dry_hot_hours,"dryhot_t_c=24, dryhot_rh_pct=15",0.0991,30
+B17_dry_hot_hours@24/20,B17_dry_hot_hours,"dryhot_t_c=24, dryhot_rh_pct=20",0.0883,30
+B17_dry_hot_hours@24/30,B17_dry_hot_hours,"dryhot_t_c=24, dryhot_rh_pct=30",0.0860,30
+B17_dry_hot_hours@27/15,B17_dry_hot_hours,"dryhot_t_c=27, dryhot_rh_pct=15",0.0842,30
+B17_dry_hot_hours@27/20,B17_dry_hot_hours,"dryhot_t_c=27, dryhot_rh_pct=20",0.0458,30
+B17_dry_hot_hours@27/30,B17_dry_hot_hours,"dryhot_t_c=27, dryhot_rh_pct=30",0.0560,30
+B17_dry_hot_hours@30/15,B17_dry_hot_hours,"dryhot_t_c=30, dryhot_rh_pct=15",0.0334,30
+B17_dry_hot_hours@30/20,B17_dry_hot_hours,"dryhot_t_c=30, dryhot_rh_pct=20",0.0042,30
+B17_dry_hot_hours@30/30,B17_dry_hot_hours,"dryhot_t_c=30, dryhot_rh_pct=30",0.0190,30

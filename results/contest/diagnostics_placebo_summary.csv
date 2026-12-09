@@ -1,0 +1,7 @@
+,value
+mean_real,0.0661
+mean_placebo_mean,0.0425
+placebo_means_ge_real,2.0000
+n_placebo,20.0000
+max_real,0.2675
+mean_placebo_max,0.1606
