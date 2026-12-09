@@ -224,3 +224,38 @@ If the weather-associated overhead is economically negligible, the study is expl
   2. hedge effectiveness, index selection and basis risk are analysed as **scale-free** quantities (variance reduction, payoff correlation), with fractional contract sizes allowed in the analysis but the integer-contract reality reported;
   3. the comparative chiller-facility extension (Denver/Miami, simulated, driven by ESIF's real IT profile) becomes the main route to economic relevance.
 - **Also a substantive finding:** ESIF's exposure is **two-sided**. The cold-side freeze-protection load is comparable to the hot-side response, so a cooling-only (CDD) hedge misses part of it. The pre-registered C19/C20 cold-side indices become important.
+
+---
+
+## 2026-12-09: Exploratory analysis (step 1 of the remaining plan)
+
+**Scope rule:** EDA uses the full sample descriptively. **No index, threshold or model choice is taken from it**; those follow `docs/index_candidates.md` on the training window only.
+
+- **Regime split refined:** HVAC steps again on 2024-12-20 (~180 → ~110 kW), so **R5** starts 2024-12-20 (`REGIME_STARTS`).
+- **Figures:**
+  - `figures/fig_esif_timeline`: monthly medians of IT and each overhead component, with regime lines.
+  - `figures/fig_esif_response`: cross-season medians by 5 °C bin, regimes R1/R4/R5.
+- **Cross-season response** (includes seasonal control schedules):
+  - `cooling_kw` rises steeply with heat in R4/R5 (~4 → ~30 kW). In R1 it is U-shaped, with a cold-side freeze-protection peak at 0–5 °C.
+  - `pump_kw` rises with heat in R1 (~7 → ~18 kW) and is flat in R4/R5.
+  - **`hvac_kw` falls in warm weather** (R4: ~193 → ~166 kW; R5: ~117 → ~96 kW).
+  - **Total overhead is nearly flat across temperature** within each regime (R1 ~30–40 kW; R4 ~232–243 kW; R5 ~162–177 kW): components offset each other.
+- **HVAC load (R4/R5) investigated:**
+  - Its diurnal profile is flat (146–147 kW at every hour) while cooling's varies 8.6–18.4 kW.
+  - Daily Spearman ρ with temperature is −0.46 (R4) and −0.39 (R5).
+  - **Within-month response** (month fixed effects): −7.9 kW for a 30 °C vs. 15 °C day in R4; −1.5 kW in R5.
+  - **Interpretation:** largely a **seasonal schedule** (control settings by season), with a modest within-month weather response in R4. HVAC is weather-associated, mostly in the *opposite* direction to cooling, so it must be inside the exposure boundary.
+- **Within-month (month-fixed-effects) daily response, 30 °C vs. 15 °C day,** total overhead (`results/eda/within_month_response.csv`):
+
+| Regime | Total overhead | Components |
+|---|---|---|
+| R1 | **+3.3 kW** | pumps +3.6 |
+| R4 | **+1.0 kW** | cooling +8.7, HVAC −7.9 |
+| R5 | **+0.8 kW** | |
+
+  - **Cold side** (0 °C vs. 5 °C day): R4 overhead +2.7 kW; R1 −0.1 kW.
+- **Implications for the exposure definition (Stage 4):**
+  1. **Exposure = total overhead** (`cooling + hvac + pump + plug_and_light`), not `cooling_kw`. Cooling alone would overstate weather exposure several-fold, because HVAC offsets it.
+  2. **Weather risk = deviation from the calendar-month normal.** A predictable seasonal schedule is not hedgeable risk.
+  3. **Bracketing:** the true monthly-anomaly response lies between the within-month estimate (may miss responses to sustained month-long heat) and the cross-season estimate (contaminated by schedules). The preliminary gate figure ($74/summer-month SD in R4) used a cross-season curve, so it is likely an **upper bound**. This strengthens the immaterial-exposure finding.
+  4. Regimes are short after 2023 (R2 3.0k, R3 4.4k, R4 6.1k, R5 5.9k hours), so regime-specific weather responses after 2023 rest on ~1 summer each.

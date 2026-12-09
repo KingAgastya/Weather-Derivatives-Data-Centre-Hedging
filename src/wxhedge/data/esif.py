@@ -106,7 +106,15 @@ REGIME_STARTS = {
     "R1": "2016-01-01",  # IT ~0.9-1.3 MW
     "R2": "2023-05-06",  # IT step to ~1.9 MW
     "R3": "2023-09-14",  # IT step to ~3.4 MW
-    "R4": "2024-03-28",  # hvac_kw step ~12 -> ~200 kW, independent of IT load
+    "R4": "2024-03-28",  # hvac_kw step ~12 -> ~180 kW, independent of IT load
+    "R5": "2024-12-20",  # hvac_kw step ~180 -> ~110 kW
+}
+REGIME_LABELS = {
+    "R1": "R1 2016-06 to 2023-05 (IT ~1.1 MW)",
+    "R2": "R2 2023-05 to 2023-09 (IT ~1.9 MW)",
+    "R3": "R3 2023-09 to 2024-03 (IT ~3.4 MW)",
+    "R4": "R4 2024-03 to 2024-12 (IT ~2.9 MW, HVAC ~180 kW)",
+    "R5": "R5 2024-12 to 2025-08 (IT ~2.6 MW, HVAC ~110 kW)",
 }
 
 
