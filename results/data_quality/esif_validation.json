@@ -1,0 +1,81 @@
+{
+  "source": "third-party hourly aggregation (see data/raw/thirdparty/manifest.json)",
+  "hours": 66925,
+  "span_utc": [
+    "2016-06-12 06:00:00+00:00",
+    "2025-08-29 04:00:00+00:00"
+  ],
+  "coverage_of_span": 0.8287,
+  "consistency": {
+    "max_abs_overhead_diff_kw": 0.0,
+    "max_abs_pue_diff": 0.0,
+    "negative_values": 0,
+    "rh_out_of_range": 0,
+    "temp_c_range": [
+      -24.0,
+      39.5
+    ]
+  },
+  "gaps_ge_24h": {
+    "count": 71,
+    "missing_hours": 10998
+  },
+  "hours_by_year": {
+    "2016": 4707,
+    "2017": 7484,
+    "2018": 6098,
+    "2019": 6267,
+    "2020": 7315,
+    "2021": 5826,
+    "2022": 7112,
+    "2023": 8040,
+    "2024": 8461,
+    "2025": 5615
+  },
+  "diurnal_temp_peak_hour_utc": {
+    "esif": 21,
+    "denver_intl": 21
+  },
+  "lag_corr_esif_vs_denver_temp": {
+    "-6": 0.8118,
+    "-5": 0.844,
+    "-4": 0.8766,
+    "-3": 0.9077,
+    "-2": 0.9352,
+    "-1": 0.9566,
+    "0": 0.9693,
+    "1": 0.9704,
+    "2": 0.9592,
+    "3": 0.9385,
+    "4": 0.9116,
+    "5": 0.8811,
+    "6": 0.8491
+  },
+  "best_lag_hours": 1,
+  "esif_minus_denver": {
+    "hourly_temp_c": {
+      "mean": 0.93,
+      "sd": 2.93
+    },
+    "hourly_temp_corr": 0.9693,
+    "hourly_rh_pct_mean_diff": -6.69,
+    "hourly_rh_corr": 0.8255,
+    "monthly_mean_temp_corr": 0.9976,
+    "n_months_ge80pct": 85
+  },
+  "cooling_kw_min_and_p01": [
+    0.0,
+    2.77
+  ],
+  "overhead_kw": {
+    "count": 66925.0,
+    "mean": 70.81,
+    "std": 65.39,
+    "min": 8.46,
+    "25%": 30.92,
+    "50%": 40.78,
+    "75%": 68.38,
+    "max": 306.96
+  },
+  "overhead_share_of_total_median": 0.0331
+}
