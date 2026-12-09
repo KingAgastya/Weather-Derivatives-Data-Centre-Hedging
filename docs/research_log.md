@@ -156,3 +156,71 @@ If the weather-associated overhead is economically negligible, the study is expl
   - 4 principal components explain 90 % of the variance across 21 indices.
   - The selection contest is effectively among about 4 distinct signals, which limits multiple-testing risk but also limits the possible gain from a multi-index basket.
 - Nov 2026 hourly coverage is 89 % (< 90 % rule), so hourly-based Nov 2026 values are NaN. Recent data may be provisional.
+
+---
+
+## 2026-12-09: ESIF data source substituted (third-party hourly aggregation)
+
+- **Status:** data.nlr.gov still HTTP 503; no Wayback copy. The user reports the official files will not become available. The dataset DOI is 10.7799/3015212.
+- **Substitute:** `esif_hourly_merged.csv` from github.com/asas-01/DC-Carbon-Footprint @0b778e9. It is identical (SHA-256) to the copy in AdyaS2010/Data-Center-Carbon-Footprint @150ef4b.
+  - It holds hourly means built by a third party from the **raw NLR minute data** (CC BY). Their pipeline (`data/raw/thirdparty/asas_01_prepare_data.py`) was read in full and is stored with the data.
+  - **Rules:** drop minute rows with missing/negative components, IT ≤ 0, or PUE outside [1.0, 1.5]; weather from 2015 onward only; hourly mean if ≥ 50 % of minutes survive; inner join of power and weather; hourly PUE filtered to [1.0, 1.5].
+  - **Facts learned from it:** 1-minute sampling; 4,569,543 power and 4,034,917 weather rows; the raw weather columns are actually `outdoor_air_temp/_humidity` (the documentation says `outside_*`). A second project (zano0/datacenter-energy-health-check) also reports a `ere` column and a 1970 placeholder row.
+- **Limitations accepted:**
+  - We cannot audit minute-level data.
+  - Gaps are implicit (failed hours simply absent).
+  - Hourly means understate sub-hourly peaks (relevant for the demand charge).
+  - No `energy_reuse` or original `pue`.
+  - Not redistributed (no repo licence); kept in git-ignored `data/raw/thirdparty/`.
+  - If the official files appear, re-run from raw and use this file as a cross-check.
+
+## 2026-12-09: ESIF validation (Stage C) and alignment (Stage D)
+
+- 66,925 hours, 2016-06-12 to 2025-08-29 UTC; 82.9 % of the span.
+  - 71 gaps ≥ 24 h (10,998 h), including most of Aug–Sep 2020, early Jul 2021, mid Jul 2022.
+  - The producer's overhead/PUE recompute exactly; no negatives.
+- **Timezone verified as UTC:**
+  - Diurnal temperature peak at 21 UTC at both ESIF and Denver Intl.
+  - Lagged correlation with Denver: 0.969 at lag 0, 0.970 at +1 h, consistent with hour-beginning interval means vs. instantaneous NOAA readings.
+- **Tower filter pump:** `cooling_kw` 1st percentile 2.77 kW (min 0 during outages), consistent with the documented constant 2.67 kW booked to `cooling_kw`.
+- **On-site vs. Denver:** hourly temperature ESIF − Denver mean +0.93 °C, SD 2.93, r = 0.969; monthly mean r = 0.998; RH 6.7 points lower on-site.
+- **On-site sensor faults:** e.g. 2020-07-30, stuck near 31 °C overnight while Denver was 16 °C. 302 hours flagged (`esif_wx_suspect`: |diff| > 10 °C or RH ≤ 0); flagged, not deleted.
+- **Operating regimes** (step changes in daily medians):
+
+| Regime | Starts | Change |
+|---|---|---|
+| R1 | start | IT ~0.9–1.3 MW |
+| R2 | 2023-05-06 | IT step to ~1.9 MW |
+| R3 | 2023-09-14 | IT step to ~3.4 MW |
+| R4 | 2024-03-28 | `hvac_kw` step from ~12 to ~200 kW, then ~110 kW from 2025; stays high even when IT drops to ~400 kW, so it is not IT-heat-driven: probably a newly metered or reconfigured load (cause unknown) |
+
+  - Pump power also rose from ~10 to ~40 kW over 2022–23.
+- **Alignment** (`scripts/07_align_esif.py` → `data/processed/esif_hourly_aligned.parquet`):
+  - ESIF hour-beginning means.
+  - Denver values = mean of the readings at t and t+1 h.
+  - On-site wet-bulb at Denver's observed pressure scaled by the standard-atmosphere ratio to 1,830 m.
+  - No interpolation.
+
+## 2026-12-09: Exploratory response and GO/NO-GO GATE (preliminary, not the final exposure model)
+
+- **Binned medians** (unflagged hours):
+  - **R1:** `cooling_kw` is **U-shaped**: peak 16 kW at 0–5 °C (pipe-trace freeze protection), 7 kW mild, 10 kW hot. `pump_kw` rises 7.5 → 17.6 kW from cold to hot. `hvac_kw` is flat. Plug/light is higher in cold (generator crank-case heater). Total overhead varies only ~10 kW across temperature.
+  - **R4:** `cooling_kw` rises 5 → 31 kW from mild to hot. `pump_kw` is flat at ~40. `hvac_kw` is erratic (114–165 kW), likely confounded by operational changes.
+- **Preliminary magnitude estimate:**
+  - **Method:** OLS of (cooling + pump + plug/light) kW on hinge functions of temperature (Denver + 0.93 °C) plus IT power, within regime. Then replay Denver 1996–2025 hourly weather at the regime's median IT. Weather effect = response(actual) − response(month×hour climatological normal). hvac is excluded pending investigation.
+
+| | R4 (current, IT 2.61 MW) | R1 (IT 1.10 MW) |
+|---|---|---|
+| Model R² | 0.42 | 0.28 |
+| SD of monthly weather-associated energy, summer | 1,638 kWh | 620 kWh |
+| Same in $ at $0.045/kWh | **$74** | $28 |
+| SD of monthly weather-associated energy, winter | 634 kWh ($29) | 373 kWh ($17) |
+| SD of annual weather-associated energy cost | **$234** | $84 |
+| 95th pct of summer-month peak weather-associated kW | 18.7 kW (≤ $625 demand charge, an upper bound) | 7.5 kW |
+
+- **Comparison:** one CME-style CDD contract ($20 per degree day) has a summer-month payoff SD of about $1,300 at Denver. **ESIF's weather-associated cost variability is roughly 5–50 % of a single minimum contract**, and about 0.01–0.1 % of an estimated >$1M annual bill.
+- **GATE DECISION: economically immaterial for ESIF.** As pre-agreed, the study is reframed:
+  1. the immaterial exposure is a primary finding ("chiller-free liquid cooling largely removes weather risk from the electricity bill"), quantified per MW of IT;
+  2. hedge effectiveness, index selection and basis risk are analysed as **scale-free** quantities (variance reduction, payoff correlation), with fractional contract sizes allowed in the analysis but the integer-contract reality reported;
+  3. the comparative chiller-facility extension (Denver/Miami, simulated, driven by ESIF's real IT profile) becomes the main route to economic relevance.
+- **Also a substantive finding:** ESIF's exposure is **two-sided**. The cold-side freeze-protection load is comparable to the hot-side response, so a cooling-only (CDD) hedge misses part of it. The pre-registered C19/C20 cold-side indices become important.

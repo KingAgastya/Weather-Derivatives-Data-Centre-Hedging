@@ -30,7 +30,7 @@ from wxhedge.data.sources import (
     NOAA_HOURLY_RESOURCES,
     TARIFF_RESOURCES,
 )
-from wxhedge.paths import RAW_NLR, RAW_NOAA, RAW_TARIFF
+from wxhedge.paths import DATA_RAW, RAW_NLR, RAW_NOAA, RAW_TARIFF
 
 
 def acquire(resources, dest, register_only: bool) -> bool:
@@ -66,7 +66,7 @@ def main() -> int:
 
     if a.target == "verify":
         bad = False
-        for d in (RAW_NLR, RAW_NOAA, RAW_TARIFF):
+        for d in (RAW_NLR, RAW_NOAA, RAW_TARIFF, DATA_RAW / "thirdparty"):
             for name, st in verify_manifest(d).items():
                 print(f"[{st:8s}] {d.name}/{name}")
                 bad |= st != "ok"
