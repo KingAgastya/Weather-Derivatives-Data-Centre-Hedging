@@ -10,11 +10,11 @@
 |---|---|
 | 0: Research-design audit | Done (see `docs/research_log.md`) |
 | A: Repo hygiene and documentation | Done |
-| B: Acquisition with provenance | Code done and tested. NOAA daily data acquired. **ESIF files pending** (host offline; manual download needed) |
-| C: Data-quality validation | NOAA daily + hourly done; wet-bulb validated vs NOAA; tariff transcribed. **ESIF part pending** (needs files) |
+| B: Acquisition with provenance | Done. NOAA daily + hourly acquired. ESIF: official host offline, so a third-party hourly file is used (see `docs/data_sources.md`) |
+| C: Data-quality validation | Done (NOAA, wet-bulb vs NOAA, tariff, ESIF third-party file) |
 | Index candidates | 25 pre-registered (frozen 2026-12-08); 23 computed for Denver 1995–2026 |
-| D: Weather/power alignment | Not started |
-| E: Exploratory analysis and go/no-go gate | Not started |
+| D: Weather/power alignment | Done (`data/processed/esif_hourly_aligned.parquet`, regimes R1–R5) |
+| E: Exploratory analysis and go/no-go gate | Done: exposure is economically small, so the study is framed as hedge effectiveness / basis risk per MW |
 | Exposure model, indices, pricing, hedging, backtest | Not started |
 
 ## Setup
@@ -40,6 +40,9 @@ python scripts/03_psychrometrics_check.py   # wet-bulb pressure/formula sensitiv
 python scripts/01_acquire_data.py noaa-hourly   # GHCNh hourly (~426 MB)
 python scripts/04_process_noaa_hourly.py    # hourly regularisation, wet-bulb, cross-checks
 python scripts/05_compute_indices.py        # pre-registered candidate indices (docs/index_candidates.md)
+python scripts/06_validate_esif.py          # ESIF third-party file: checks, gaps, timezone, regimes
+python scripts/07_align_esif.py             # hourly ESIF power + on-site weather + Denver weather
+python scripts/08_eda_figures.py            # EDA figures (figures/) and tables (results/eda/)
 ```
 
 Sources, licences and file lists: `docs/data_sources.md`.
