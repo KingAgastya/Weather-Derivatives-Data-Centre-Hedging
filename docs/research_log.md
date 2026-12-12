@@ -578,3 +578,26 @@ EXPLORATORY, SIMULATED. Original (shuffled) beside real order:
 - The expected direction (hedging looks somewhat better) appears only weakly, and not in every case.
 - H1 and H3 remain unsupported: all wet-bulb vs. CDD and basket vs. CDD intervals include zero.
 - The limits stated before the run still apply (27 months, repeated about 13 times). This does not show what a steadier commercial load would give.
+
+---
+
+## 2026-12-13: Part B price data from sources other than ERCOT's site
+
+No price was compared with weather. Only completeness and agreement between sources were checked.
+
+| Source | Content | Status |
+|---|---|---|
+| EIA Wholesale Electricity Market Portal (withdrawn; files read from Internet Archive copies) | Houston and North hubs: real-time 15-minute 2020-01-01 to 2025-03-20; day-ahead hourly 2020-01-01 to 2025-03-17 | Downloaded, 27 files |
+| Hugging Face `adenny2/ERCOT_AUS_HOU` (provenance not documented by its author) | Houston Hub hourly, 2012-01 to 2026-05; no North Hub | Downloaded |
+
+- **The Hugging Face series is day-ahead, not real-time.** Against EIA day-ahead (43,915 common hours, 2020 to 2025-02): correlation 1.000, 98.7 % of hours within $0.02. Against EIA real-time: correlation 0.91. Its 2012-2019 part has no independent check.
+- **Completeness:**
+  - EIA real-time misses 81 of about 183,000 intervals (16 in February 2021).
+  - EIA day-ahead misses 1,344 hours, including all of August 2023.
+  - Hugging Face 2012-2019 misses only the skipped spring clock-change hours; it has repeated rows on autumn clock-change days, to be handled.
+- **Open check:** EIA labels its series "LMP". Contracts settle on settlement point prices, which include scarcity adders. Whether the EIA series includes them must be confirmed.
+- **Still missing for the frozen primary analysis:** real-time prices 2011-2019 at both hubs (all of training, plus 2019 of test), and real-time from 2025-03-21. Also North day-ahead 2011-2019, Houston day-ahead 2011, and all futures.
+- **Not used:** ERCOT's own site and Grid Status's site (both refuse automated access); Internet Archive copies of ERCOT report files (request declined by the permission check). A public GitHub project (`nks1216/energy`) holds copies of ERCOT's real-time files for 2021-2025; not downloaded.
+- **Correction:** the earlier note said EIA had no Houston or hourly prices. That covered only EIA's ICE page. This separate portal had both.
+- The frozen design is unchanged, and Part B has not been run.
+- **Henry Hub monthly price:** EIA file `RNGWHHDm.xls` downloaded to `data/raw/eia/`. Not yet read or checked: the old Excel format needs an extra Python package, which is not installed.

@@ -35,6 +35,11 @@ Raw files are never modified. Each raw folder carries a `manifest.json` (URL, re
 - **URL:** https://www.ncei.noaa.gov/oa/global-historical-climatology-network/hourly/access/by-station/GHCNh_USW00003017_por.psv (425,893,421 bytes; downloaded 2026-12-08; period 1994-03 to 2026-12-05)
 - **Local path:** `data/raw/noaa/` (manifest.json). Processed by `scripts/04_process_noaa_hourly.py`.
 
+## ERCOT hub prices (Part B)
+- **EIA portal copies:** `data/raw/ercot/eia/`, 27 CSV files, real-time 15-minute and day-ahead hourly, 2020 to March 2025. EIA withdrew the portal; files come from Internet Archive snapshots (exact URLs in `manifest.json`). EIA states the data are preliminary and unverified.
+- **Houston day-ahead, 2012-2026:** `data/raw/ercot/hf/`, from https://huggingface.co/datasets/adenny2/ERCOT_AUS_HOU. Third party, no stated licence or provenance; do not redistribute. Verified against EIA for 2020-2025 only.
+- **Missing:** see the research log, 2026-12-13.
+
 ## 4. Pending / requested
 - **CME weather futures and options** (settlements, volume, open interest): via the user's Bloomberg access, at the pricing stage. Licence: no redistribution; stored in git-ignored `data/raw/bloomberg/`.
 - **Electricity tariff:** obtained. Xcel/PSCo Electric Rates Summary, effective 2026-10-19, downloaded manually by the user from https://www.xcelenergy.com/company/rates_and_regulations/rates/rate_books into `data/raw/tariff/`. Transcribed to `config/tariff_psco_2026-10-19.json`. ASSUMED for ESIF.
