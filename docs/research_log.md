@@ -470,3 +470,46 @@ Scripts: `scripts/10_index_contest.py`, `scripts/11_contest_diagnostics.py`. Out
 - **Noise transfer disclosed as decisive:** percentage scaling caps Miami variance reduction near 1 %, per-MW scaling near 47 % (arithmetic on signal and noise sizes, no index used). The drafted percentage rule stays as the headline; the per-MW rule and the break-even noise are reported beside it.
 - H1-H4 judged at 0x noise, usefulness at 1x. Reason: at 1x percentage noise the ranking of indices cannot be identified.
 - The published Carrier curves return 1.5 % more power than nominal at their own reference point. Left as published.
+
+---
+
+## 2026-12-12: Part A results (simulated chiller plants, frozen specification)
+
+`scripts/14_chiller_contest.py` (20 draws; train 135-140 months, test 88-96), `scripts/15_chiller_diagnostics.py`. Outputs: `results/chiller/`. All costs SIMULATED.
+
+**Data:** split kept as planned. Miami's plant station has 75 % of hours in 2025, so Miami has 88 test months.
+
+### Frozen headline: null
+- **No index or basket meets the "useful" threshold** (variance reduction >= 50 %, lower limit > 25 %) in any site, plant, cost or noise case.
+- **Total cost, 1x noise:** every reported index is between about -0.14 and +0.02; all intervals include zero.
+- **Total cost, 0x noise:** best is about 0.16-0.17 (Miami, air-cooled); CDD in Miami water-cooled is 0.10 [-0.08, 0.23].
+- **Dollars:** Miami water-cooled with no added noise, CDD lowers monthly SD from $471 to $448 per MW of IT.
+
+### Predictions (judged at 0x noise, total cost)
+| | Verdict | Evidence |
+|---|---|---|
+| H1 wet-bulb beats CDD, Miami water-cooled | Not supported | difference -0.03 [-0.14, 0.09] |
+| H2 wet-bulb does not beat dry-bulb, air-cooled | Consistent, but weak: no significant difference either way | Denver -0.13 [-0.37, 0.17]; Miami -0.03 [-0.17, 0.11] |
+| H3 basket beats CDD, water-cooled | Not supported | Miami -0.05 [-0.30, 0.11]; Denver: basket empty in 6 of 20 draws, mean variance reduction -0.03 |
+| H4 effectiveness higher in Miami than Denver, water-cooled | Not supported | intervals overlap; on energy-only cost Denver is the higher of the two |
+
+### Why, from the layer diagnostic (exploratory)
+1. **Peak-demand charge:** overhead at the facility's peak hour depends on when computing load happens to peak. Including it cuts no-noise variance reduction from 0.2-0.4 (energy only) to 0-0.17.
+2. **Computing-load swings** that a linear IT term does not fully remove.
+3. **Station mismatch:** monthly anomaly correlations between the paired airports are 0.94-0.97.
+4. With steady IT and settlement at the plant's own airport, energy-only test values are 0.75 (wet-bulb, Miami water-cooled) and 0.83 (CDD, Miami air-cooled), so the code and physics behave as expected.
+
+### Exploratory, not a pre-declared test
+- **Denver, water-cooled, energy-only, 0x noise: wet-bulb 0.40 [0.17, 0.63] against CDD 0.01 [-0.04, 0.06].** CDD fits a dry climate's tower plant poorly.
+- THI (B16) is the best Miami index in test, but was identified only by looking at test results. Not a claim.
+
+### Break-even noise (`breakeven_noise.csv`, approximate)
+- Under the frozen specification there is none: effectiveness is below 50 % before noise is added.
+- In the idealised energy-only case, non-weather variation must stay below roughly 1 % of overhead energy cost. ESIF's is 8.7 %.
+
+### Corrections to earlier reasoning
+- The noise-transfer assumption was called decisive. It is not the only obstacle: effectiveness is already low at 0x noise.
+
+### Limits
+- ESIF computing-load months are shuffled at random, which likely exaggerates month-to-month swings relative to a steady commercial facility. Kept because it was frozen.
+- The demand result depends on the assumed allocation (overhead at the facility peak hour) and on one real facility's load profile.

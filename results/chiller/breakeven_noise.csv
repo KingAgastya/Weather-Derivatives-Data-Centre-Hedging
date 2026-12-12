@@ -1,0 +1,9 @@
+site,plant,weather_station,best_vr_no_noise,sd_usd_per_mw_month,breakeven_noise_pct_of_overhead_energy_cost
+Denver,water,airport,0.51,57,0.06
+Denver,water,plant,0.44,55,
+Denver,air,airport,0.86,146,0.92
+Denver,air,plant,0.72,141,0.69
+Miami,water,airport,0.75,123,0.62
+Miami,water,plant,0.49,140,
+Miami,air,airport,0.83,211,0.98
+Miami,air,plant,0.57,208,0.45
