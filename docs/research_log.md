@@ -450,3 +450,16 @@ Scripts: `scripts/10_index_contest.py`, `scripts/11_contest_diagnostics.py`. Out
   - Third-party hourly data.
   - Tariff assumed.
   - The demand component is an allocation assumption. Its noise dominates total-cost risk, and energy-only results lead to the same conclusion.
+
+---
+
+## 2026-12-12: Chiller-site comparison, draft design (step 8)
+
+- **Draft:** `docs/chiller_site_design.md`. Not frozen: air-cooled curves, pump/fan values and station coverage are still open.
+- **Purpose stated by the user:** show a case where weather derivatives work. **Safeguard:** plant, noise, predictions and the "useful" threshold are fixed before any index result; plant inputs are not tuned to improve hedging.
+- **Sizing check** (`scripts/12_chiller_sizing.py`, SIMULATED, compressor only, no index used): SD of monthly weather-driven energy cost per MW of IT is about $16 in Denver and $100 in Miami, against IT energy bills of about $33k and $39k per month.
+  - So on a fixed tariff, chiller weather risk is about 0.3 % of the IT energy bill even in Miami.
+  - Motivates a proposed Part B: wholesale-indexed power in Texas, where weather can move the price of the whole load. Not yet agreed with the user.
+- **Chiller choice by rule:** one of 162 EnergyPlus entries covers the needed temperatures (Carrier 19XR 1407 kW, VSD). An earlier candidate was rejected because its curve stops at 23.9 C condenser water.
+- **CME cities** (CFTC filing, May 2023): 13 US stations. Denver and Miami are not among them; Dallas and Houston are.
+- **ERCOT price archive:** automated download refused (HTTP 403); manual download needed.
