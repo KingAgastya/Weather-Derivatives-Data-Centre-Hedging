@@ -88,7 +88,7 @@ A simulated cost is a formula of weather, so an index on the same weather would 
 - **Meaning of "useful":** test variance reduction >= 50 % with the lower 90 % limit above 25 %. This threshold is our own choice. Dollar size is reported next to it and not folded in.
 - **Tariffs:** Denver as for ESIF. Miami: FPL GSLD-2, October 2026 insert: demand $15.23/kW plus adders, energy 1.895 + environmental 0.241 + fuel 3.165 = 5.30 cents/kWh. ASSUMED; column mapping to be confirmed against the approved tariff sheet.
 
-## 7. Part B (proposed): wholesale-indexed power in Texas
+## 7. Part B: wholesale-indexed power in Texas (superseded by `docs/wholesale_design.md`)
 - **Exposure:** electricity cost of a constant 1 MW load at ERCOT hub prices. Prices are **OBSERVED**; only the facility is hypothetical.
 - **Sites:** Houston and Dallas.
 - **Why it may matter more:** heat raises the price paid on the whole load, not just the cooling share.

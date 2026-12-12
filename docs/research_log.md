@@ -513,3 +513,24 @@ Scripts: `scripts/10_index_contest.py`, `scripts/11_contest_diagnostics.py`. Out
 ### Limits
 - ESIF computing-load months are shuffled at random, which likely exaggerates month-to-month swings relative to a steady commercial facility. Kept because it was frozen.
 - The demand result depends on the assumed allocation (overhead at the facility peak hour) and on one real facility's load profile.
+
+### Correction (found while writing the mid-project review)
+- The ranges above covered only some of the reported rows. From the full `results/chiller/contest.csv`:
+  - **Total cost, 1x noise:** -0.14 to +0.03 (not +0.02). The top value is in Denver, water-cooled with economiser.
+  - **Total cost, 0x noise:** the best value is 0.18 (THI, Miami air-cooled), not 0.16-0.17. Its lower limit, 0.007, is the only one above zero for total cost. THI was not the index chosen in training, and about 25 rows were compared per case, so it is not a claim.
+- No conclusion changes: still far below the 50 % threshold.
+- Figures for the review: `scripts/16_report_figures.py`.
+
+---
+
+## 2026-12-12: Part B design frozen; rule for changing assumptions
+
+- **Part B frozen** before any hub price was loaded: `docs/wholesale_design.md` (exposure, seasons, split, rival hedge, predictions B1-B5, list of secondary variants).
+- **Changing an assumption after seeing results** (question from the user). Allowed only if:
+  1. the reason is independent of the result, and we would accept it whichever way the result moved;
+  2. it is disclosed, including that results had been seen;
+  3. the original result is still reported beside it;
+  4. the changes are listed before rerunning, with no searching for the best;
+  5. the revised analysis is exploratory until confirmed on data that did not motivate it.
+- **One planned change for Part A under this rule:** use ESIF's computing-load months in true chronological order instead of shuffled. Reason: shuffling breaks real month-to-month persistence. Not yet run.
+- **Ruled out:** switching the headline noise rule to per-MW because it favours hedging.
