@@ -543,3 +543,21 @@ Scripts: `scripts/10_index_contest.py`, `scripts/11_contest_diagnostics.py`. Out
   - So an effect below roughly 30-50 % of variance can easily be missed. A null in Part B would not prove that there is no effect. The design is unchanged.
 - Limits of the check: noise is independent of weather and between months, which real prices need not be.
 - **EIA checked as a price source:** only a daily ICE index for ERCOT North peak, no Houston hub, no hourly data (page read by a web agent; files not opened). Not adequate. Prices still needed from Bloomberg.
+
+---
+
+## 2026-12-12: Part A sensitivity, rules written before running (computing load in real order)
+
+**Status: exploratory.** The frozen Part A results had already been seen. They stay the headline and are not overwritten. The user approved the run.
+
+- **The one change:** simulated months take ESIF's computing-load months in their real order instead of at random.
+- **Sequence:** the same 27 usable months as before (2016-09 to 2022-02; at least 28 days and 95 % complete), in date order, skipping the incomplete months between them, repeated end to end over 1996-2025.
+- **Starting points:** draw r of 20 starts at month floor(27 r / 20) of the sequence, so all 20 starts differ.
+- **Unchanged:** plants, weather, tariff, indices, split, noise rule, "useful" threshold. The operating-noise draws are the same as in the original run, so the two runs differ only in load order.
+- **Reported whatever the result:** CDD, best dry, best wet and basket for every site and plant, beside the original, plus the count of "useful" cases over all rows. Outputs: `results/chiller_chrono/`.
+- **Reason, checked on the load data only:** monthly mean load has a lag-1 correlation of 0.62 in real order (0 on average when shuffled).
+- **Limits known in advance:**
+  - Only 27 of the roughly 70 months in the period are usable, so the sequence repeats about 13 times and the skipped gaps are closed up.
+  - Each repeat adds an artificial drop in load (1.23 to 0.72 of the mean).
+  - A repeating load makes the training and test periods see the same load pattern.
+- No other variant will be run on this question without a new dated entry first.
