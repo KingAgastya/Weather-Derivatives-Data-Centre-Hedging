@@ -1,0 +1,17 @@
+site,plant,IT,weather,CDD_train,CDD_test,dry_train,dry_test,wet_train,wet_test,sd_test
+Denver,water,constant,airport,0.0058,0.0145,0.1430,0.2523,0.4748,0.5066,56.8545
+Denver,water,constant,plant,0.0315,0.0238,0.1978,0.2534,0.4082,0.4356,54.8737
+Denver,water,ESIF profile,airport,0.0025,0.0088,0.1480,0.2778,0.4468,0.4991,92.2678
+Denver,water,ESIF profile,plant,0.0212,0.0201,0.2079,0.2927,0.4169,0.4564,88.5239
+Denver,air,constant,airport,0.7933,0.7636,0.8887,0.8595,0.0100,-0.0850,145.9208
+Denver,air,constant,plant,0.6611,0.6235,0.7740,0.7182,0.0116,0.0421,141.1278
+Denver,air,ESIF profile,airport,0.5834,0.4899,0.6649,0.5257,0.0192,-0.1377,179.6708
+Denver,air,ESIF profile,plant,0.4730,0.4328,0.5642,0.4689,0.0105,-0.0710,173.7605
+Miami,water,constant,airport,0.6718,0.3613,0.6718,0.3613,0.8764,0.7497,123.0293
+Miami,water,constant,plant,0.6454,0.4895,0.6454,0.4895,0.7817,0.4332,140.1462
+Miami,water,ESIF profile,airport,0.5303,0.1030,0.5851,0.1453,0.7077,0.4066,145.3167
+Miami,water,ESIF profile,plant,0.4565,0.2993,0.5005,0.2850,0.5736,0.2324,161.1682
+Miami,air,constant,airport,0.9110,0.8257,0.9110,0.8257,0.6745,0.4020,211.1508
+Miami,air,constant,plant,0.7578,0.5702,0.7578,0.5702,0.6092,0.5251,208.1534
+Miami,air,ESIF profile,airport,0.6694,0.5432,0.7108,0.5168,0.5634,0.1863,262.6936
+Miami,air,ESIF profile,plant,0.5311,0.4119,0.5475,0.4040,0.4710,0.3294,248.9798
