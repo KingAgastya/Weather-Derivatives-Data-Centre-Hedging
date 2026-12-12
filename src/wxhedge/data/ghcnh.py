@@ -79,14 +79,17 @@ def to_hourly(reports: pd.DataFrame) -> pd.DataFrame:
     return hourly
 
 
-def physical_checks(hourly: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
-    """Bounds and consistency checks; offending values set to NaN and counted."""
+def physical_checks(hourly: pd.DataFrame, pressure_hpa=(750, 900)) -> tuple[pd.DataFrame, dict]:
+    """Bounds and consistency checks; offending values set to NaN and counted.
+
+    ``pressure_hpa`` defaults to Denver (~1,650 m, ~830-850 hPa); pass site bounds elsewhere.
+    """
     h = hourly.copy()
     rep = {}
     bounds = {
         "temp_c": (-45, 45),
         "dewpoint_c": (-60, 35),
-        "station_pressure_hpa": (750, 900),  # Denver (~1,650 m) is ~830-850 hPa
+        "station_pressure_hpa": pressure_hpa,
         "wind_ms": (0, 60),
     }
     for c, (lo, hi) in bounds.items():

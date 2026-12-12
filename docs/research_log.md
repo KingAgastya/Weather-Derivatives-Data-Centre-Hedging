@@ -463,3 +463,10 @@ Scripts: `scripts/10_index_contest.py`, `scripts/11_contest_diagnostics.py`. Out
 - **Chiller choice by rule:** one of 162 EnergyPlus entries covers the needed temperatures (Carrier 19XR 1407 kW, VSD). An earlier candidate was rejected because its curve stops at 23.9 C condenser water.
 - **CME cities** (CFTC filing, May 2023): 13 US stations. Denver and Miami are not among them; Dallas and Houston are.
 - **ERCOT price archive:** automated download refused (HTTP 403); manual download needed.
+
+### Same day: Part B agreed; Part A design frozen before any index result
+- The user agreed to add Part B (wholesale-indexed power in Texas). It waits for manual ERCOT downloads.
+- Open Part A inputs closed with published values (`docs/chiller_site_design.md`, section 4; code `src/wxhedge/plant.py`).
+- **Noise transfer disclosed as decisive:** percentage scaling caps Miami variance reduction near 1 %, per-MW scaling near 47 % (arithmetic on signal and noise sizes, no index used). The drafted percentage rule stays as the headline; the per-MW rule and the break-even noise are reported beside it.
+- H1-H4 judged at 0x noise, usefulness at 1x. Reason: at 1x percentage noise the ranking of indices cannot be identified.
+- The published Carrier curves return 1.5 % more power than nominal at their own reference point. Left as published.

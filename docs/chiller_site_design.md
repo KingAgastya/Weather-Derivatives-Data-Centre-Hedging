@@ -1,6 +1,6 @@
 # Chiller-Site Comparison: Simulation Design
 
-**Status: DRAFT, 2026-12-12.** To be frozen (dated, committed) before any index-versus-cost result is computed for these sites. After that, changes are logged with reasons and the original specification is still reported.
+**Status: Part A FROZEN 2026-12-12**, before any index-versus-cost result was computed for these sites. Only the sample years may still change, and only because of weather-data coverage. Later changes are logged with reasons and this specification is still reported. **Part B: agreed with the user, waiting for ERCOT price files;** its rules will be frozen separately.
 
 ## 1. Questions
 1. In a facility whose cooling does respond to weather, how much monthly cost risk can an airport-settled weather index remove out of sample?
@@ -32,6 +32,8 @@ Four cases: two climates x two plants. The same plant is used at both sites, so 
 | Miami | A3 | A4 |
 
 ### Predictions (recorded in advance; each can fail)
+H1-H4 are about which index tracks the plant, so they are judged at **0x noise**, where geographical mismatch, station choice and plant non-linearity remain. Usefulness (question 3) is judged at **1x**. "Best" always means best in training; a prediction counts as supported only if the 90 % interval of the test difference excludes zero.
+
 - **H1:** A3 (Miami, water-cooled): the best wet-bulb index beats CDD out of sample.
 - **H2:** A2 and A4 (air-cooled): wet-bulb indices do *not* beat dry-bulb indices, because the condenser sees dry-bulb temperature.
 - **H3:** A1 and A3: the LASSO basket beats CDD.
@@ -42,15 +44,18 @@ Hourly, steady state. Every output is **SIMULATED**; inputs are tagged as below.
 
 | Component | Specification | Tag and source |
 |---|---|---|
-| Chiller equations | `P = Q_avail/COP_ref x EIRFT x EIRFPLR x cycling`; `Q_avail = Q_ref x CAPFT`; condenser variable is *entering* water temperature | EnergyPlus Engineering Reference (read through a summary; confirm against the text before freezing) |
+| Chiller equations | `P = Q_avail/COP_ref x EIRFT x EIRFPLR x cycling`; `Q_avail = Q_ref x CAPFT`; condenser variable is *entering* water temperature | EnergyPlus Engineering Reference (read through a summary). Checked: both curve sets return the reference COP at reference conditions, within 2 % |
 | Water-cooled chiller | `Carrier 19XR 1407kW/6.04COP/VSD` | EnergyPlus v24.1 `datasets/Chillers.idf`. Selection rule: centrifugal, variable speed, valid to >= 29 C condenser water and >= 10 C chilled water. Exactly one of 162 entries qualifies |
 | Curve validity | Condenser water 12.78-32.22 C, chilled water 4.44-10 C, part load 0.20-1.04. Inputs are clamped to this range, and the share of clamped hours is reported | Same dataset |
 | Chilled water supply | 10 C (top of the curve's valid range) | ASSUMED. DOE guide recommends 55 F (12.8 C) or higher, which this curve cannot represent |
 | Tower approach | 6 F (3.3 C) to wet-bulb | ASSUMED; midpoint of the 5-7 F in the DOE/NREL *Best Practices Guide for Energy-Efficient Data Center Design* (2024) |
 | Tower robustness | YorkCalc variable approach | EnergyPlus Engineering Reference, 27 coefficients |
 | Waterside economiser | Off in the primary case; on as a variant at both sites | DOE guide: best suited where wet-bulb is < 55 F for >= 3,000 h/yr |
-| Air-cooled chiller | **OPEN:** the EnergyPlus file has no air-cooled entry; need published DOE-2 / COMNET air-cooled curves | To source before freezing |
-| Pumps, tower fan, room fans | **OPEN:** need citable values. DOE guide gives 0.75 W/cfm as "good" airflow efficiency | To source before freezing |
+| Air-cooled chiller | "Air-Cooled Default 90.1-2004" capacity and efficiency curves, "Trane Screw" part-load curve; COP 2.96 (10.1 EER, condenser fans included) | Curves: EnergyPlus `RefBldgLargeHotelNew2004_Chicago.idf`. EER: ASHRAE 90.1-2019 minimum, via openstudio-standards |
+| Pumps (constant flow) | Chilled water 22 W/gpm at 12 F range; condenser water 19 W/gpm at 10 F range | 22 = 9 + 13, ASHRAE 90.1-2019 addendum bt; 19 and the ranges from openstudio-standards / 90.1 Appendix G |
+| Tower fan | 40.2 gpm/hp, 90 % of nameplate, 90 % motor efficiency; slows (cube law) only below the minimum condenser temperature | 90.1-2019 axial open tower via openstudio-standards; motor efficiency and control ASSUMED |
+| Room fans | 0.75 W/cfm at 20 F air temperature rise; proportional to IT | DOE guide "good"; temperature rise ASSUMED |
+| Equipment size | Reference capacity 1.25 x peak load | ASSUMED |
 
 **Plausibility check, not a tuning target:** total cooling-plant efficiency should fall near the DOE guide's benchmarks (0.8 kW/ton good practice, 0.6 better).
 
@@ -64,14 +69,18 @@ A simulated cost is a formula of weather, so an index on the same weather would 
 2. **Operational noise, calibrated to ESIF.** Residuals of ESIF's observed overhead (R1 training window, after season and IT) are expressed as a fraction of mean overhead and resampled in blocks.
    - ESIF is a different cooling design, so this transfer is ASSUMED.
    - Report results at 0x, 0.5x, 1x and 2x noise. The 0x case is an upper bound, never the headline.
+   - **This assumption largely decides question 3.** ESIF's residual is 8.7 % of its energy cost, or about 2.7 kW per MW of IT. A conventional plant has roughly ten times ESIF's overhead, so scaling by percentage gives about 27 kW per MW of noise, against a Miami weather signal of about 2.6 kW. Scaling per MW gives about 2.7 kW.
+   - **Headline:** the percentage rule (1x), as first drafted. **Reported beside it:** the per-MW rule, and the break-even noise level at which a hedge reaches 50 % variance reduction. The truth for real chiller plants is unknown to us.
 
 **IT load:** ESIF's observed hourly profile shape, normalised to a 1 MW mean within each operating regime and resampled in blocks. It is treated as known in advance, as in the ESIF analysis.
 
 ## 6. Evaluation
 - **Contracts, candidates and selection** follow `docs/index_candidates.md`: A01 stays at 65 F; LASSO basket; all candidates reported.
-- **Parameter grids:** the ESIF grids are Denver-specific, so each site uses the 50th, 60th, 70th, 80th and 90th percentile of its own training-period daily or hourly distribution.
+- **Parameter grids:** the ESIF grids are Denver-specific, so each site uses the 50th, 60th, 70th, 80th and 90th percentile of its own training-period daily or hourly distribution (10th-50th for cold, calm and low-humidity thresholds). A09 has no plant-derived switch-over here, so its threshold uses the same grid.
 - **Known-in-advance level (strike):** trailing 10-year calendar-month mean, for cost and for index, so a predictable warming trend is not counted as hedgeable risk.
 - **Split:** train 2006-2017, test 2018-2025, subject to the station coverage check. Denver 2013 is missing from the daily settlement record and is excluded.
+- **Replication:** 20 random draws of IT profile and noise; intervals pool these with a bootstrap over test months.
+- **Cost:** energy plus demand (overhead at the facility peak hour), as for ESIF; energy-only also reported.
 - **Measures:**
   - Test variance reduction with 90 % bootstrap interval; paired comparison with CDD.
   - Dollars per MW per month, and as a share of both cooling cost and total electricity bill.

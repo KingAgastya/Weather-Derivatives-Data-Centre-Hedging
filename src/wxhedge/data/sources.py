@@ -62,6 +62,29 @@ NOAA_HOURLY_RESOURCES: tuple[Resource, ...] = (
     ),
 )
 
+# --- Comparison sites (docs/chiller_site_design.md) -----------------------------
+# settle = contract settlement airport; plant = where the simulated facility sits.
+COMPARISON_STATIONS = {
+    "miami_settle": ("USW00012839", "Miami Intl AP"),
+    "miami_plant": ("USW00012888", "Kendall-Tamiami Executive AP"),
+    "denver_plant": ("USW00093067", "Centennial AP, Denver"),
+    "dallas_settle": ("USW00003927", "Dallas-Fort Worth Intl AP"),
+    "houston_settle": ("USW00012960", "Houston Intercontinental AP"),
+}
+COMPARISON_RESOURCES: tuple[Resource, ...] = tuple(
+    ghcnd_station(sid, f"GHCN-Daily (NCEI access), {name}")
+    for key, (sid, name) in COMPARISON_STATIONS.items()
+    if key.endswith("settle")
+) + tuple(
+    Resource(
+        filename=f"GHCNh_{sid}_por.psv",
+        urls=(f"{GHCNH_POR}GHCNh_{sid}_por.psv",),
+        description=f"GHCNh hourly period of record, {name}",
+        expect_binary=False,
+    )
+    for sid, name in COMPARISON_STATIONS.values()
+)
+
 # --- Electricity tariff (manual download: Salesforce-hosted, needs a browser) --
 TARIFF_RESOURCES: tuple[Resource, ...] = (
     Resource(
