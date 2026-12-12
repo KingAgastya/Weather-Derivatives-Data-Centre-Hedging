@@ -18,7 +18,7 @@
 | Exposure definition and train/test split | Done (`wxhedge.exposure`; regimes R1, R1b, R2–R5) |
 | Index contest (23 candidates + LASSO basket) | Done: null result. Weather explains ≈ 1–2 % of ESIF overhead-cost risk; no index beats CDD or zero out of sample |
 | Chiller-site comparison (Part A, simulated) | Done: null under the frozen rules. No index or basket removes a useful share of cost risk on a fixed tariff |
-| Wholesale-indexed power in Texas (Part B) | Agreed; waiting for ERCOT hub prices |
+| Wholesale-indexed power in Texas (Part B) | Design frozen 2026-12-12 (`docs/wholesale_design.md`); code tested on made-up costs; waiting for ERCOT hub prices |
 | Pricing, hedge optimisation | Not started (waiting for Bloomberg data) |
 
 ## Setup

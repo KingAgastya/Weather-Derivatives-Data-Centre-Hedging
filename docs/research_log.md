@@ -534,3 +534,12 @@ Scripts: `scripts/10_index_contest.py`, `scripts/11_contest_diagnostics.py`. Out
   5. the revised analysis is exploratory until confirmed on data that did not motivate it.
 - **One planned change for Part A under this rule:** use ESIF's computing-load months in true chronological order instead of shuffled. Reason: shuffling breaks real month-to-month persistence. Not yet run.
 - **Ruled out:** switching the headline noise rule to per-MW because it favours hedging.
+
+### Part B code and detection check (no ERCOT price used)
+- Code: `src/wxhedge/wholesale.py`, `tests/test_wholesale.py` (58 tests pass in total). Detection check: `scripts/17_wholesale_power_check.py`, real Dallas/Houston CDD with MADE-UP costs (`results/wholesale/power_check_synthetic.csv`).
+- **False alarms:** with no weather effect, the B1 rule triggers in 3-4 % of simulations.
+- **Detection at one hub** (35 test months), by the true weather share of cost variance:
+  - 10 %: 25-47 %; 30 %: 57-79 %; 50 %: 82-94 %. The higher figures are for spiky noise.
+  - So an effect below roughly 30-50 % of variance can easily be missed. A null in Part B would not prove that there is no effect. The design is unchanged.
+- Limits of the check: noise is independent of weather and between months, which real prices need not be.
+- **EIA checked as a price source:** only a daily ICE index for ERCOT North peak, no Houston hub, no hourly data (page read by a web agent; files not opened). Not adequate. Prices still needed from Bloomberg.
