@@ -3,7 +3,10 @@
 Plant weather comes from a different station than contract settlement. Costs are SIMULATED.
 Outputs in results/chiller/: contest.csv (every index, case, noise level), hypotheses.csv, sizes.csv
 
-Usage: python scripts/14_chiller_contest.py [--reps 20]
+Exploratory sensitivity (research log, 2026-12-12): --it-order chronological keeps ESIF's load months in
+real order and writes to results/chiller_chrono/. The noise draws are the same as in the default run.
+
+Usage: python scripts/14_chiller_contest.py [--reps 20] [--it-order shuffled|chronological]
 """
 
 import argparse
@@ -120,11 +123,18 @@ def esif_noise() -> tuple[np.ndarray, float]:
     return r / e["energy_cost"].mean(), float(kw)
 
 
-def simulate(h, spec, blocks, price, dem, rng) -> pd.DataFrame:
-    """Monthly simulated cost for one draw of the IT profile. Months need >= 90 % of hours."""
+def simulate(h, spec, blocks, price, dem, rng, start=None) -> pd.DataFrame:
+    """Monthly simulated cost for one draw of the IT profile. Months need >= 90 % of hours.
+
+    start=None draws load months at random; an integer runs them in order from that position, repeating.
+    """
+    first = h.index[0].to_period("M").ordinal
     it = np.empty(len(h))
-    for pos in h.groupby(h.index.to_period("M")).indices.values():
-        b = blocks[rng.integers(len(blocks))]
+    for per, pos in h.groupby(h.index.to_period("M")).indices.items():
+        i = rng.integers(len(blocks))  # always drawn, so later noise draws match between the two orders
+        if start is not None:
+            i = (start + pd.Period(per, "M").ordinal - first) % len(blocks)
+        b = blocks[i]
         it[pos] = 1000.0 * np.resize(b, len(pos))
     r = plant_power(it, h["temp_c"], h["twb_c"], 1000.0 * np.percentile(np.concatenate(blocks), 99.9), spec)
     d = pd.DataFrame({"overhead": r["overhead"], "cooling": r["overhead"] - r["room_fan"], "it": it,
@@ -145,7 +155,7 @@ def simulate(h, spec, blocks, price, dem, rng) -> pd.DataFrame:
 
 def run_case(args) -> tuple[list, list, list]:
     """All replications for one site and plant."""
-    site, plant, reps = args
+    site, plant, reps, order = args
     blocks = it_blocks()
     rel, kw_per_mw = esif_noise()
     rows, hyp, sizes = [], [], []
@@ -160,7 +170,8 @@ def run_case(args) -> tuple[list, list, list]:
     acc = {}  # (cost, noise, index) -> list of dicts
     for rep in range(reps):
         rng = np.random.default_rng(1000 + rep)
-        sim = simulate(h, spec, blocks, price, dem, rng).reindex(full)
+        sim = simulate(h, spec, blocks, price, dem, rng,
+                       rep * len(blocks) // reps if order == "chronological" else None).reindex(full)
         eps = rng.choice(rel - rel.mean(), len(full))
         for nl, k in NOISE.items():
             f = eps * k if k is not None else eps / rel.std() * kw_per_mw / sim["overhead"].mean()
@@ -227,19 +238,22 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--reps", type=int, default=20)
     ap.add_argument("--jobs", type=int, default=8)
-    reps = ap.parse_args().reps
-    OUT.mkdir(parents=True, exist_ok=True)
+    ap.add_argument("--it-order", choices=["shuffled", "chronological"], default="shuffled")
+    args = ap.parse_args()
+    reps = args.reps
+    out = OUT if args.it_order == "shuffled" else RESULTS / "chiller_chrono"
+    out.mkdir(parents=True, exist_ok=True)
     blocks = it_blocks()
     rel, kw_per_mw = esif_noise()
     print(f"IT blocks: {len(blocks)} months; ESIF noise: {rel.std():.3f} relative, {kw_per_mw:.2f} kW per MW")
-    cases = [(s, p, reps) for s in SITES for p in PLANTS]
-    with ProcessPoolExecutor(max_workers=ap.parse_args().jobs, mp_context=get_context("spawn")) as ex:
+    cases = [(s, p, reps, args.it_order) for s in SITES for p in PLANTS]
+    with ProcessPoolExecutor(max_workers=args.jobs, mp_context=get_context("spawn")) as ex:
         parts = list(ex.map(run_case, cases))
     rows, hyp, sizes = (list(itertools.chain.from_iterable(p[i] for p in parts)) for i in range(3))
     res, hyp, sizes = pd.DataFrame(rows), pd.DataFrame(hyp), pd.DataFrame(sizes)
-    res.to_csv(OUT / "contest.csv", index=False, float_format="%.4f")
-    hyp.to_csv(OUT / "hypotheses.csv", index=False, float_format="%.4f")
-    sizes.to_csv(OUT / "sizes.csv", index=False, float_format="%.2f")
+    res.to_csv(out / "contest.csv", index=False, float_format="%.4f")
+    hyp.to_csv(out / "hypotheses.csv", index=False, float_format="%.4f")
+    sizes.to_csv(out / "sizes.csv", index=False, float_format="%.2f")
     with pd.option_context("display.width", 230, "display.max_columns", 30, "display.max_rows", 400, "display.max_colwidth", 45):
         print(sizes.round(1).to_string(index=False))
         k = res["index"].isin(["A01_cdd_avg", "BEST_DRY", "BEST_WET", "BASKET"]) & (res["cost"] == "total")

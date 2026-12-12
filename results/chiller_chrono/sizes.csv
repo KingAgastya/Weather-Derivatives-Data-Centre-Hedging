@@ -1,0 +1,9 @@
+site,plant,overhead_kw,cooling_kw,overhead_cost,it_bill,months
+Denver,water,320.02,201.81,21043.47,61731.55,240
+Denver,air,413.44,295.23,28076.54,61731.55,240
+Denver,water+economizer,255.48,137.27,17519.12,61731.55,240
+Denver,water+york,336.24,218.03,22016.34,61731.55,240
+Miami,water,365.32,247.17,21366.07,56075.34,229
+Miami,air,453.73,335.58,27144.58,56075.34,229
+Miami,water+economizer,363.86,245.71,21309.83,56075.34,229
+Miami,water+york,370.45,252.31,21645.34,56075.34,229

@@ -561,3 +561,20 @@ Scripts: `scripts/10_index_contest.py`, `scripts/11_contest_diagnostics.py`. Out
   - Each repeat adds an artificial drop in load (1.23 to 0.72 of the mean).
   - A repeating load makes the training and test periods see the same load pattern.
 - No other variant will be run on this question without a new dated entry first.
+
+### Result (20 draws, 1,624 rows, `results/chiller_chrono/`): conclusions unchanged
+EXPLORATORY, SIMULATED. Original (shuffled) beside real order:
+
+| Variance reduction in test | Shuffled | Real order |
+|---|---|---|
+| "Useful" cases | 0 of 1,624 | 0 of 1,624 |
+| Total cost, 1x noise, range over all rows | -0.14 to +0.03 | -0.16 to +0.03 |
+| Total cost, 0x noise, best row (THI, Miami air-cooled, picked by looking at test results) | 0.18 | 0.22 [0.06, 0.35] |
+| CDD, Miami water-cooled, total, 0x | 0.10 [-0.08, 0.23] | 0.11 [-0.11, 0.27] |
+| CDD, Miami air-cooled, total, 0x | 0.16 [-0.05, 0.32] | 0.19 [-0.08, 0.39] |
+| Wet-bulb, Denver water-cooled, energy only, 0x | 0.40 [0.17, 0.63] | 0.41 [0.20, 0.61] |
+
+- **Load order was not the main obstacle.** With no operating noise, unhedged total-cost SD falls about 4-11 % in seven of the eight cases and rises 1 % in the other (Denver, water-cooled with economiser). With 1x noise it falls by 1-2 %.
+- The expected direction (hedging looks somewhat better) appears only weakly, and not in every case.
+- H1 and H3 remain unsupported: all wet-bulb vs. CDD and basket vs. CDD intervals include zero.
+- The limits stated before the run still apply (27 months, repeated about 13 times). This does not show what a steadier commercial load would give.

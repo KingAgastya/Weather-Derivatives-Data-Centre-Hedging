@@ -1,0 +1,73 @@
+site,plant,noise,comparison,diff,lo90,hi90,note
+Denver,water,0x,wet - CDD,0.0142,-0.1047,0.1207,
+Denver,water,1x,wet - CDD,-0.0214,-0.1306,0.0602,
+Denver,water,per-MW,wet - CDD,0.0040,-0.1374,0.1147,
+Denver,water,0x,wet - dry,0.0011,-0.1029,0.1097,
+Denver,water,1x,wet - dry,-0.0197,-0.1265,0.0623,
+Denver,water,per-MW,wet - dry,-0.0071,-0.1366,0.1074,
+Denver,water,0x,basket - CDD,,,,basket empty in 6 of 20 draws
+Denver,water,1x,basket - CDD,,,,basket empty in 9 of 20 draws
+Denver,water,per-MW,basket - CDD,,,,basket empty in 7 of 20 draws
+Denver,air,0x,wet - CDD,-0.1523,-0.3844,0.0724,
+Denver,air,1x,wet - CDD,-0.0455,-0.1880,0.0494,
+Denver,air,per-MW,wet - CDD,-0.1529,-0.3713,0.0606,
+Denver,air,0x,wet - dry,-0.1733,-0.4248,0.0935,
+Denver,air,1x,wet - dry,-0.0403,-0.1864,0.0696,
+Denver,air,per-MW,wet - dry,-0.1709,-0.4129,0.0898,
+Denver,air,0x,basket - CDD,-0.0996,-0.5251,0.0825,
+Denver,air,1x,basket - CDD,,,,basket empty in 4 of 20 draws
+Denver,air,per-MW,basket - CDD,-0.0931,-0.5083,0.0879,
+Denver,water+economizer,0x,wet - CDD,0.0462,-0.0650,0.1589,
+Denver,water+economizer,1x,wet - CDD,0.0030,-0.1440,0.1215,
+Denver,water+economizer,per-MW,wet - CDD,0.0485,-0.0704,0.1648,
+Denver,water+economizer,0x,wet - dry,0.0082,-0.0899,0.1081,
+Denver,water+economizer,1x,wet - dry,-0.0097,-0.1369,0.0923,
+Denver,water+economizer,per-MW,wet - dry,0.0108,-0.1019,0.1161,
+Denver,water+economizer,0x,basket - CDD,,,,basket empty in 3 of 20 draws
+Denver,water+economizer,1x,basket - CDD,,,,basket empty in 7 of 20 draws
+Denver,water+economizer,per-MW,basket - CDD,,,,basket empty in 2 of 20 draws
+Denver,water+york,0x,wet - CDD,0.0029,-0.1456,0.1053,
+Denver,water+york,1x,wet - CDD,-0.0166,-0.1143,0.0604,
+Denver,water+york,per-MW,wet - CDD,-0.0128,-0.1848,0.0970,
+Denver,water+york,0x,wet - dry,-0.0128,-0.1320,0.0670,
+Denver,water+york,1x,wet - dry,-0.0156,-0.1034,0.0577,
+Denver,water+york,per-MW,wet - dry,-0.0278,-0.1880,0.0692,
+Denver,water+york,0x,basket - CDD,,,,basket empty in 7 of 20 draws
+Denver,water+york,1x,basket - CDD,,,,basket empty in 5 of 20 draws
+Denver,water+york,per-MW,basket - CDD,,,,basket empty in 8 of 20 draws
+Miami,water,0x,wet - CDD,-0.0233,-0.1511,0.0915,
+Miami,water,1x,wet - CDD,-0.0103,-0.0890,0.0772,
+Miami,water,per-MW,wet - CDD,-0.0246,-0.1457,0.0895,
+Miami,water,0x,wet - dry,-0.0181,-0.1413,0.1038,
+Miami,water,1x,wet - dry,0.0058,-0.0927,0.1336,
+Miami,water,per-MW,wet - dry,-0.0236,-0.1428,0.0893,
+Miami,water,0x,basket - CDD,-0.0649,-0.2798,0.0975,
+Miami,water,1x,basket - CDD,,,,basket empty in 6 of 20 draws
+Miami,water,per-MW,basket - CDD,-0.0757,-0.2883,0.0764,
+Miami,air,0x,wet - CDD,-0.0442,-0.2215,0.1344,
+Miami,air,1x,wet - CDD,-0.0098,-0.0924,0.0749,
+Miami,air,per-MW,wet - CDD,-0.0395,-0.2157,0.1364,
+Miami,air,0x,wet - dry,-0.0255,-0.2106,0.1848,
+Miami,air,1x,wet - dry,0.0022,-0.1049,0.1109,
+Miami,air,per-MW,wet - dry,-0.0229,-0.2081,0.1734,
+Miami,air,0x,basket - CDD,-0.0957,-0.4106,0.0782,
+Miami,air,1x,basket - CDD,,,,basket empty in 5 of 20 draws
+Miami,air,per-MW,basket - CDD,-0.1073,-0.3844,0.0652,
+Miami,water+economizer,0x,wet - CDD,-0.0096,-0.1541,0.1377,
+Miami,water+economizer,1x,wet - CDD,-0.0123,-0.0968,0.0723,
+Miami,water+economizer,per-MW,wet - CDD,-0.0117,-0.1565,0.1358,
+Miami,water+economizer,0x,wet - dry,-0.0153,-0.1551,0.1285,
+Miami,water+economizer,1x,wet - dry,-0.0043,-0.0959,0.0997,
+Miami,water+economizer,per-MW,wet - dry,-0.0181,-0.1588,0.1323,
+Miami,water+economizer,0x,basket - CDD,-0.0920,-0.5123,0.1094,
+Miami,water+economizer,1x,basket - CDD,,,,basket empty in 2 of 20 draws
+Miami,water+economizer,per-MW,basket - CDD,-0.0921,-0.5150,0.1309,
+Miami,water+york,0x,wet - CDD,-0.0192,-0.1297,0.0840,
+Miami,water+york,1x,wet - CDD,-0.0096,-0.0849,0.0751,
+Miami,water+york,per-MW,wet - CDD,-0.0219,-0.1269,0.0792,
+Miami,water+york,0x,wet - dry,-0.0008,-0.1198,0.1258,
+Miami,water+york,1x,wet - dry,0.0049,-0.0996,0.1340,
+Miami,water+york,per-MW,wet - dry,-0.0159,-0.1229,0.0957,
+Miami,water+york,0x,basket - CDD,-0.0729,-0.2757,0.0882,
+Miami,water+york,1x,basket - CDD,,,,basket empty in 7 of 20 draws
+Miami,water+york,per-MW,basket - CDD,-0.0809,-0.2838,0.0708,
