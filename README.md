@@ -1,25 +1,25 @@
-# Weather Derivatives: Data Centre Cooling-Cost Hedging (ESIF case study)
+# Weather Derivatives and Data-Centre Electricity Cost
 
-**Research question (working):** For a chiller-free, warm-water-cooled HPC data centre, how much of the variation in weather-associated cooling-overhead electricity cost can be hedged with index contracts settled at a nearby official weather station, and does a dry-bulb + wet-bulb basket reduce basis risk relative to a temperature-only (CDD) contract, out of sample?
+**Question:** can contracts that pay on a weather index reduce the risk in a data centre's electricity cost, and does a basket of indices do better than the standard cooling-degree-day (CDD) contract? Is the risk removed large enough in dollars to matter?
 
-**Empirical setting:** the NLR (formerly NREL) Energy Systems Integration Facility (ESIF) HPC data centre, Golden, Colorado. This is a single-facility case study. ESIF has no chillers and very low overhead (PUE ≈ 1.04), so results are not assumed to generalise to conventional data centres or to other climates.
+All analysis is complete. The write-up is in progress. Decisions, results and corrections are logged in date order in `docs/research_log.md`.
 
-## Status
+## Findings
 
-| Stage | Status |
-|---|---|
-| 0: Research-design audit | Done (see `docs/research_log.md`) |
-| A: Repo hygiene and documentation | Done |
-| B: Acquisition with provenance | Done. NOAA daily + hourly acquired. ESIF: official host offline, so a third-party hourly file is used (see `docs/data_sources.md`) |
-| C: Data-quality validation | Done (NOAA, wet-bulb vs NOAA, tariff, ESIF third-party file) |
-| Index candidates | 25 pre-registered (frozen 2026-12-08); 23 computed for Denver 1995–2026 |
-| D: Weather/power alignment | Done (`data/processed/esif_hourly_aligned.parquet`, regimes R1–R5) |
-| E: Exploratory analysis and go/no-go gate | Done: exposure is economically small, so the study is framed as hedge effectiveness / basis risk per MW |
-| Exposure definition and train/test split | Done (`wxhedge.exposure`; regimes R1, R1b, R2–R5) |
-| Index contest (23 candidates + LASSO basket) | Done: null result. Weather explains ≈ 1–2 % of ESIF overhead-cost risk; no index beats CDD or zero out of sample |
-| Chiller-site comparison (Part A, simulated) | Done: null under the frozen rules. No index or basket removes a useful share of cost risk on a fixed tariff |
-| Wholesale-indexed power in Texas (Part B) | Design frozen 2026-12-12 (`docs/wholesale_design.md`); code tested on made-up costs; waiting for ERCOT hub prices |
-| Pricing, hedge optimisation | Not started (waiting for Bloomberg data) |
+| Study | Setting | Result (test period, variance reduction) |
+|---|---|---|
+| 1 | ESIF, Golden, Colorado: a real chiller-free HPC data centre, measured hourly power | No index helps. CDD 1.0 % (90 % interval -8 % to +8 %). Weather is about 1-2 % of overhead-cost risk. |
+| 2 (Part A) | Simulated water- and air-cooled chiller plants, Denver and Miami, fixed tariff | Nothing "useful" (at least 50 % VR with a lower limit above 25 %). With ESIF-sized noise, every total-cost VR lies between -14 % and +3 %. The result holds with computing load in its real order. |
+| 3 (Part B) | Constant 1 MW load at Houston Hub day-ahead wholesale prices | Summer CDD 7.2 % (about $1,200 a month of SD per MW). Winter HDD 1 % with February 2021, 19 % without it. Rare price spikes dominate the risk. |
+| Pricing | Detrended burn analysis on NOAA records, assumed seller's markup | Only the Texas summer hedge is clearly worth its cost (about $700 a year per MW at a 0.10 SD loading). ESIF would need about 8 MW of computing to hold one CME contract. |
+
+Labels throughout: **observed** (measured data), **estimated**, **assumed** (tariffs, markups), **simulated** (Study 2 plants).
+
+## Integrity rules
+- Index candidates, plant designs, predictions and thresholds were frozen before the results they govern (`docs/index_candidates.md`, `docs/chiller_site_design.md`, `docs/wholesale_design.md`, `docs/pricing_design.md`).
+- Hedges are tested on data not used to fit them, against observed cost where it exists.
+- A change made after seeing results needs a reason independent of the result. It must be disclosed, reported beside the original, and labelled exploratory (research log, 2026-12-12).
+- Data: only sources we can obtain online ourselves (research log, 2026-12-15).
 
 ## Setup
 
@@ -30,37 +30,32 @@ pip install -e .
 pytest
 ```
 
-## Data
+## Reproducing
 
-Raw data is not committed. To reproduce:
+Raw data are not committed. `docs/data_sources.md` lists every source and how each file was obtained. Each raw folder has a `manifest.json` with URL, size and SHA-256 (`python scripts/01_acquire_data.py verify`).
 
-```bash
-python scripts/01_acquire_data.py noaa      # NOAA GHCN-Daily settlement stations
-python scripts/01_acquire_data.py esif      # ESIF files (or download manually into data/raw/nlr/, then:)
-python scripts/01_acquire_data.py esif --register-only
-python scripts/01_acquire_data.py verify    # check raw files against SHA-256 manifests
-python scripts/02_process_noaa_daily.py     # QC + process settlement-station temperatures
-python scripts/03_psychrometrics_check.py   # wet-bulb pressure/formula sensitivity
-python scripts/01_acquire_data.py noaa-hourly   # GHCNh hourly (~426 MB)
-python scripts/04_process_noaa_hourly.py    # hourly regularisation, wet-bulb, cross-checks
-python scripts/05_compute_indices.py        # pre-registered candidate indices (docs/index_candidates.md)
-python scripts/06_validate_esif.py          # ESIF third-party file: checks, gaps, timezone, regimes
-python scripts/07_align_esif.py             # hourly ESIF power + on-site weather + Denver weather
-python scripts/08_eda_figures.py            # EDA figures (figures/) and tables (results/eda/)
-python scripts/09_build_exposure.py         # monthly observed overhead-cost exposure
-python scripts/10_index_contest.py          # index contest: grids, test VR, bootstrap CIs, LASSO basket
-python scripts/11_contest_diagnostics.py    # signal-to-noise ceiling and wrong-year placebo
-```
+| Step | Scripts |
+|---|---|
+| Acquire and process weather | `01_acquire_data.py`, `02_process_noaa_daily.py`, `03_psychrometrics_check.py`, `04_process_noaa_hourly.py`, `13_process_sites.py` |
+| Weather indices | `05_compute_indices.py` |
+| Study 1: ESIF | `06_validate_esif.py`, `07_align_esif.py`, `08_eda_figures.py`, `09_build_exposure.py`, `10_index_contest.py`, `11_contest_diagnostics.py` |
+| Study 2: chiller plants | `12_chiller_sizing.py`, `14_chiller_contest.py` (`--reps 20 --jobs 8`; add `--it-order chronological` for the load-order check), `15_chiller_diagnostics.py` |
+| Study 3: Texas | `17_wholesale_power_check.py` (made-up costs), `18_wholesale_contest.py` |
+| Pricing and hedge size | `19_pricing.py`, `20_hedge_sizes.py` |
+| Figures | `16_report_figures.py` |
 
-Sources, licences and file lists: `docs/data_sources.md`.
+Order matters: 18 writes the Houston monthly costs used by 16, 19 and 20. Study 2 takes about 40 minutes on 8 cores.
 
 ## Layout
 
 ```
-src/wxhedge/        reusable code (data acquisition; later: validation, indices, pricing, hedging)
-scripts/            runnable stage scripts (scripts/legacy/ = superseded Miami pipeline)
+src/wxhedge/        package: data loading, psychrometrics, indices, exposure, plant model, hedging, wholesale
+scripts/            numbered stage scripts (scripts/legacy/ = superseded Miami pipeline)
 tests/              unit tests
-docs/               research log, assumptions register, data sources
+docs/               research log, frozen designs, assumptions, data sources
+results/            result tables (CSV) by study
+figures/            figures (PDF and PNG)
+config/             transcribed tariff
 data/raw|processed  local only (git-ignored)
 literature/         local PDFs (git-ignored, copyrighted)
 ```
