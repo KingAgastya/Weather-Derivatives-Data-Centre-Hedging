@@ -2,6 +2,8 @@
 
 fig_esif_contest: test variance reduction with 90 % intervals for every ESIF candidate.
 fig_chiller_layers: how variance reduction falls as realism is added (simulated plants).
+fig_texas_spikes: Houston monthly cost of 1 MW, and summer test surprises against hedge payoffs.
+  Needs data/processed/wholesale_houston_da_monthly.csv (written by scripts/18_wholesale_contest.py).
 """
 
 from __future__ import annotations
@@ -104,6 +106,63 @@ def chiller_layers() -> None:
     save(fig, "fig_chiller_layers")
 
 
+def texas_spikes() -> None:
+    import importlib.util
+
+    import numpy as np
+    from matplotlib.ticker import FuncFormatter
+
+    from wxhedge.paths import DATA_PROCESSED, ROOT
+    from wxhedge.wholesale import season_hedge, trailing_anomaly
+
+    spec = importlib.util.spec_from_file_location("c18", ROOT / "scripts" / "18_wholesale_contest.py")
+    c = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(c)
+    da = pd.read_csv(DATA_PROCESSED / "wholesale_houston_da_monthly.csv", index_col=0)
+    da.index = pd.PeriodIndex(da.index, freq="M")
+    y = da["cost"].reindex(c.FULL)
+    a = trailing_anomaly(c.degree_days(c.STATIONS["Houston"])["A01_cdd_avg"]).to_frame("cdd")
+    _, e0, e1 = season_hedge(y, a, c.gas_prev(), "summer", c.TRAIN_END, c.TEST_START)
+    pay = e0 - e1  # what the hedge position changed: positive lowers the cost
+
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(7.2, 6.2), gridspec_kw={"height_ratios": [1, 1.15], "hspace": 0.45})
+    k = y["2012-01":c.TEST_END].dropna()
+    t = k.index.to_timestamp()
+    ax1.axvspan(t[0], pd.Timestamp("2019-01-01"), color=GRID, alpha=0.6, lw=0)
+    ax1.plot(t, k.to_numpy() / 1000, color=BLUE, lw=2)
+    ax1.set_yscale("log")
+    ax1.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"${v:,.0f}k"))
+    ax1.grid(axis="y", color=GRID, lw=0.8)
+    ax1.text(pd.Timestamp("2012-03-01"), 900, "Training", color=INK2, va="top")
+    ax1.text(pd.Timestamp("2019-03-01"), 900, "Test", color=INK2, va="top")
+    for p, lab in (("2021-02", "Feb 2021 storm"), ("2023-08", "Aug 2023 heat")):
+        v = y[pd.Period(p, "M")] / 1000
+        ax1.annotate(f"{lab}: ${v:,.0f}k", (pd.Period(p, "M").to_timestamp(), v), xytext=(8, -2),
+                     textcoords="offset points", color=INK, fontsize=8, va="center")
+    ax1.set_title("Monthly electricity cost of a constant 1 MW load at Houston Hub\n(day-ahead prices, log scale)")
+
+    x = np.arange(len(e0))
+    w = 0.38
+    ax2.bar(x - w / 2 - 0.02, e0.to_numpy() / 1000, w, color=BLUE, label="Cost surprise (unhedged)")
+    ax2.bar(x + w / 2 + 0.02, pay.to_numpy() / 1000, w, color=ORANGE, label="Hedge payoff (CDD contract)")
+    ax2.axhline(0, color=INK2, lw=1)
+    ax2.grid(axis="y", color=GRID, lw=0.8)
+    ax2.set_axisbelow(True)
+    yrs = e0.index.year
+    first = [i for i in x if i == 0 or yrs[i] != yrs[i - 1]]
+    ax2.set_xticks(first, [str(yrs[i]) for i in first])
+    ax2.tick_params(axis="x", length=0)
+    ax2.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"${v:,.0f}k"))
+    i = int(np.argmax(e0.to_numpy()))
+    ax2.annotate(f"Aug 2023: surprise \\${e0.iloc[i] / 1000:,.0f}k,\nhedge paid \\${pay.iloc[i] / 1000:,.1f}k", (i + 0.4, e0.iloc[i] / 1000),
+                 xytext=(10, -10), textcoords="offset points", ha="left", va="top", fontsize=8)
+    ax2.legend(frameon=False, loc="upper left", fontsize=8)
+    ax2.set_title("Summer test months (May-Sep 2019-2025): cost surprise vs. what the hedge paid")
+    ax2.set_ylabel("$ per month, 1 MW")
+    save(fig, "fig_texas_spikes")
+
+
 if __name__ == "__main__":
     esif_contest()
     chiller_layers()
+    texas_spikes()
