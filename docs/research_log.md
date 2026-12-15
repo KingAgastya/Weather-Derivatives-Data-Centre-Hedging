@@ -662,3 +662,23 @@ No price was compared with weather. Only completeness and agreement between sour
 
 - `docs/pricing_design.md`, frozen before any price was computed. Detrended burn analysis on public NOAA records (30 years; Denver at least 20, as its record starts in 1994). Assumed risk loading of 0-0.30 index SDs. Predictions P1-P3.
 - No exchange data are used (open-data rule), so the market risk premium is an assumed range.
+
+### Pricing results (`scripts/19_pricing.py`, `results/pricing/`)
+Loading ASSUMED; strikes from public NOAA records. Implementation note: months with any missing day are dropped, which is stricter than the design's 90 % rule.
+
+**Expected cost at a loading of 0.10 SD (ex ante, per MW):**
+| Case | Contracts per MW | Expected cost per year | Monthly SD removed | Cost ratio |
+|---|---|---|---|---|
+| ESIF, Denver CDD | 0.06 | $26 | $1 | 1.80 |
+| Miami water-cooled, 0x noise | 0.18 | $193 | $24 | 0.68 |
+| Miami water-cooled, 1x noise | 0.25 | $270 | none (SD rises) | n/a |
+| Houston summer CDD | 1.36 | $704 | $1,199 | 0.12 |
+| Houston winter HDD | 1.08 | $853 | $1,058 | 0.16 |
+
+- **P1 supported:** the Texas summer cost ratio stays below 1 up to a loading of 0.30 (0.35 there).
+- **P2 supported:** realised worst-10 %-months mean $83,310 -> $79,713 at a loading of 0.10.
+- **P3 not supported, narrowly:** 2 of 9 cases at 1x noise have a ratio below 1. Denver air-cooled: 0.94, $25 of SD removed. Denver water-cooled with York tower: 0.91, $2.5 removed. Both are negligible in dollars.
+- **Realised Texas summer:** the test summers were hotter than the trend-adjusted fair strike, so the hedge *earned* $615 a month on average even after loading. This is luck, not an expected gain. The mean also includes the difference between the two fitted baselines.
+- **Texas winter, without February 2021:** after cost, the worst-month mean rises from $15,412 to $15,656, so the winter hedge does not lower the bad months.
+- **Contract size:** ESIF would need about 16 MW of computing for one whole CME contract. Houston needs about 0.7 MW. Integer contracts are only practical in Texas.
+- **Fair strike vs trailing 10-year mean (Houston summer):** 555 vs 540 CDD. The trend matters: a trailing-mean strike underprices warm months.

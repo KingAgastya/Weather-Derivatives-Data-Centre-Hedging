@@ -1,0 +1,4 @@
+prediction,verdict,evidence
+P1 Texas summer cost ratio < 1 at every loading <= 0.30,supported,0.00: 0.000; 0.05: 0.059; 0.10: 0.117; 0.20: 0.235; 0.30: 0.352
+P2 Texas summer realised worst-10% after cost below unhedged at loading 0.10,supported,"$83,310 -> $79,713"
+P3 Studies 1-2 at 1x: no case with SD reduction > 0 and cost ratio < 1 at loading 0.10,not supported,"2 of 9 cases: Denver air, CDD, Denver water+york, CDD"
