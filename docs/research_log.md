@@ -601,3 +601,12 @@ No price was compared with weather. Only completeness and agreement between sour
 - **Correction:** the earlier note said EIA had no Houston or hourly prices. That covered only EIA's ICE page. This separate portal had both.
 - The frozen design is unchanged, and Part B has not been run.
 - **Henry Hub monthly price:** EIA file `RNGWHHDm.xls` downloaded to `data/raw/eia/`. Not yet read or checked: the old Excel format needs an extra Python package, which is not installed.
+
+---
+
+## 2026-12-15: Data rule and Part B amendment
+
+- **Project rule (user):** use only data we can find online ourselves straight away. If a site refuses automated access, the user tries it; if neither of us can open it, look for another source. Bloomberg did not have the ERCOT series.
+- **Part B amended and re-frozen before any result:** `docs/wholesale_design.md`, Amendment 1. Houston day-ahead prices 2012-2026; North Hub and the futures rival dropped. A quick search found no free source of ERCOT futures settlements.
+- **Gas price:** Henry Hub monthly from FRED (MHHNGSP, an EIA series), `data/raw/eia/fred_MHHNGSP.csv`. The EIA Excel file is no longer needed.
+- **Pricing stage, later:** CME settlement data are no longer expected. Prices will come from burn analysis on public weather records, with a stated range of markups.

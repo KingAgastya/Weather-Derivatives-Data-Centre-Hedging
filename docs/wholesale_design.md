@@ -67,3 +67,31 @@ A prediction is *supported* only if it holds at **both** hubs, *partly supported
 - About 35 summer months in the test period, across several market-rule changes.
 - The hedge ratio is linear, while prices respond to heat non-linearly. The call option variant addresses this only in part.
 - A wholesale-indexed contract is one procurement choice. Many facilities buy at fixed prices.
+
+---
+
+## Amendment 1, 2026-12-15: open data only (FROZEN before any Part B result)
+
+**Reason:** a project rule from 2026-12-15 allows only data we can find online ourselves. Bloomberg did not have the series. The available data decide the changes below; no hedge result had been computed or seen. Prices were inspected only for completeness and agreement between sources (research log, 2026-12-13).
+
+**Changes to the frozen design:**
+1. **Headline price:** Houston Hub **day-ahead** hourly settlement point price from the Hugging Face file `adenny2/ERCOT_AUS_HOU`. It matches EIA's day-ahead series for 2020-2025 and is unchecked before 2020. Real-time prices are not available for training.
+2. **Hub:** Houston only (weather: Houston Intercontinental, USW00012960). North Hub has no open data before 2020, so it is dropped.
+3. **Split:** train 2012-01 to 2018-12 (2011 not available); test 2019-01 to 2026-04, the last complete month. Summer and winter test months: 35 each.
+4. **Gas:** Henry Hub monthly spot, FRED series MHHNGSP (EIA data), previous month's value.
+5. **Futures rival dropped:** no open source of settlement prices was found. B3, B4 and the futures secondary case are not run.
+6. **Prediction verdicts** refer to Houston alone. A supported prediction therefore rests on one hub and is weaker than the original "both hubs" rule.
+7. **Clock changes:** exact duplicate rows are removed. Autumn days keep 25 hourly values; spring days have 23. Hours are matched to UTC from Central local time.
+
+**Unchanged:** constant 1 MW load; months need at least 99 % of their hours and are scaled to the full month; summer (May-Sep) CDD and winter (Nov-Mar) HDD fitted separately; month effects plus previous-month gas plus the index anomaly (trailing 10-year mean, at least 7 years); coefficients frozen on training; test VR with a 90 % bootstrap interval (2,000 resamples) and a 5-month block bootstrap as robustness; dollar SD and worst-10 %-months mean before and after; February 2021 shown with and without (with = headline); leave-one-test-year-out for summer; the "useful" threshold; B1, B2 and B5.
+
+**Year-round result:** summer and winter test residuals pooled. April and October are unhedged and left out.
+
+**Secondary variants (all reported, whatever they show):**
+- S1. Real-time cost: EIA Houston real-time prices, 2020-01 to 2025-02, evaluated with the coefficients trained on day-ahead data. Months must meet the same 99 % rule.
+- S2. Index = average of the Dallas-Fort Worth and Houston CDD (HDD in winter).
+- S3. CDD call: pays on the anomaly above 0.5 training SD (summer only).
+- S4. Yearly re-estimation: each test year uses coefficients refitted on all earlier months.
+- S5. Full candidate list and LASSO basket under the Part A threshold rules, using thresholds from Part B's training years (summer only).
+
+No other variants without a dated log entry first.
