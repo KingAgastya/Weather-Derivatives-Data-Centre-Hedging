@@ -655,3 +655,10 @@ No price was compared with weather. Only completeness and agreement between sour
   - One hub and day-ahead prices from a third party, unchecked before 2020.
   - No futures comparison, so we cannot say whether a power future would do better (by arithmetic it would, for a constant load).
   - Results are before contract premium.
+
+---
+
+## 2026-12-15: Pricing stage design frozen
+
+- `docs/pricing_design.md`, frozen before any price was computed. Detrended burn analysis on public NOAA records (30 years; Denver at least 20, as its record starts in 1994). Assumed risk loading of 0-0.30 index SDs. Predictions P1-P3.
+- No exchange data are used (open-data rule), so the market risk premium is an assumed range.
