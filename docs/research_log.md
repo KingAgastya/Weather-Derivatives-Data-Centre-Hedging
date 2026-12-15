@@ -682,3 +682,8 @@ Loading ASSUMED; strikes from public NOAA records. Implementation note: months w
 - **Texas winter, without February 2021:** after cost, the worst-month mean rises from $15,412 to $15,656, so the winter hedge does not lower the bad months.
 - **Contract size:** ESIF would need about 16 MW of computing for one whole CME contract. Houston needs about 0.7 MW. Integer contracts are only practical in Texas.
 - **Fair strike vs trailing 10-year mean (Houston summer):** 555 vs 540 CDD. The trend matters: a trailing-mean strike underprices warm months.
+
+### Hedge sizes (`scripts/20_hedge_sizes.py`, `results/pricing/hedge_sizes.csv`; arithmetic, no new test)
+- **Ideal CME contracts per MW:** ESIF 0.06; Miami water-cooled 0.18; Denver air-cooled 0.51; Houston summer 1.36; Houston winter 1.08.
+- **Rounding to whole contracts** keeps the variance reduction at VR* x (2r - r^2), where r is the ratio of the position held to the ideal one. Loss is small once about two contracts are needed. Below about half a contract nothing can be held, and holding one contract when about 0.5 is ideal removes almost nothing.
+- **Smallest facility that can hold one contract** (ideal at least 0.5): ESIF about 8 MW of computing; Miami water-cooled about 3 MW; Houston about 0.4 MW.
