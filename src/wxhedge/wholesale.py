@@ -79,3 +79,22 @@ def worst_months_mean(x: np.ndarray, share: float = 0.10) -> float:
 def futures_payoff(settle: pd.Series, entry: pd.Series, hours: pd.Series, mw: pd.Series | float = 1.0) -> pd.Series:
     """Payoff of buying ``mw`` of a monthly future: (average delivered price - entry price) x hours."""
     return (settle - entry) * hours * mw
+
+
+def hourly_from_local_hour_ending(dates: pd.Series, hour_ending: pd.Series, price: pd.Series) -> pd.Series:
+    """Hourly prices labelled by local date and hour ending ("01:00".."24:00") -> UTC hour-beginning index.
+
+    Exact duplicate rows must be removed first. On the autumn clock change the repeated hour appears
+    twice; the first occurrence is taken as daylight time, the second as standard time.
+    """
+    beg = pd.to_datetime(dates.to_numpy(), format="%m/%d/%Y") + pd.to_timedelta(
+        hour_ending.str[:2].astype(int).to_numpy() - 1, unit="h")
+    beg = pd.Series(beg)
+    first = (beg.groupby(beg).cumcount() == 0).to_numpy()
+    if (beg.groupby(beg).size() > 2).any():
+        raise ValueError("an hour appears more than twice")
+    utc = pd.DatetimeIndex(beg).tz_localize(TZ, ambiguous=first, nonexistent="raise").tz_convert("UTC")
+    s = pd.Series(price.to_numpy(dtype=float), index=utc).sort_index()
+    if s.index.has_duplicates:
+        raise ValueError("duplicate UTC hours")
+    return s

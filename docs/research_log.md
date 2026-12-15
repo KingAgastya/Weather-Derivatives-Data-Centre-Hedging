@@ -610,3 +610,48 @@ No price was compared with weather. Only completeness and agreement between sour
 - **Part B amended and re-frozen before any result:** `docs/wholesale_design.md`, Amendment 1. Houston day-ahead prices 2012-2026; North Hub and the futures rival dropped. A quick search found no free source of ERCOT futures settlements.
 - **Gas price:** Henry Hub monthly from FRED (MHHNGSP, an EIA series), `data/raw/eia/fred_MHHNGSP.csv`. The EIA Excel file is no longer needed.
 - **Pricing stage, later:** CME settlement data are no longer expected. Prices will come from burn analysis on public weather records, with a stated range of markups.
+
+---
+
+## 2026-12-15: Part B results (Houston day-ahead, Amendment 1)
+
+`scripts/18_wholesale_contest.py`; outputs in `results/wholesale/` (main, predictions, loyo, candidates). Prices OBSERVED (third party); 1 MW load hypothetical. 172 months from 2012-01 to 2026-04, none missing. Train 2012-2018 (35 summer, 35 winter months); test 2019 to 2026-04 (35 summer, 38 winter).
+
+- **Loader detail:** on autumn clock-change days the file crosses two price rows with two ancillary-service rows. Duplicates are therefore judged on date, hour and price only. This is how rule 7 of the amendment was applied.
+
+### Headline: weather contracts help, but only a little
+| Test (Houston, 1 MW) | VR | 90 % interval | Monthly SD of surprise cost |
+|---|---|---|---|
+| Summer, CDD | 0.072 | 0.057 to 0.159 | $32,780 -> $31,581 |
+| Winter, HDD, with Feb 2021 | 0.013 | 0.012 to 0.269 | $159,532 -> $158,473 |
+| Winter, HDD, without Feb 2021 | 0.193 | 0.055 to 0.316 | $8,531 -> $7,663 |
+| Year-round, with Feb 2021 | 0.015 | 0.012 to 0.161 | $116,671 -> $115,805 |
+
+- **No row is "useful"** (VR of at least 0.5 with a lower limit above 0.25).
+- **Predictions:**
+  - B1 (summer CDD lowers risk): supported at Houston.
+  - B2 (SD reduction above $23): supported; $1,199 a month per MW, about 50 times Part A's figure, because price risk covers the whole load.
+  - B5 (winter benefit depends on Feb 2021): not supported. Winter HDD helps more *without* that month (0.19) than with it (0.01): the storm is far too large for a degree-day contract to offset.
+  - B3 and B4 were not run (no futures data).
+- **Leave one test year out (summer):** VR stays between 0.061 and 0.115.
+
+### Caveat found after the run (EXPLORATORY diagnostic)
+- One month dominates each season's unhedged surprise: **August 2023 is 65 %** of summer's sum of squares (the hedge removes $5k of a $172k surprise) and **February 2021 is 99.7 %** of winter's.
+- The iid and block bootstrap intervals are therefore unreliable: the point estimate sits next to the lower limit. B1's "lower limit above zero" should be read with this in mind. Leaving out 2023 gives a VR of 0.115, so the small positive effect does not rest on that month.
+
+### Secondary variants (pre-declared)
+- **S1** (real-time EIA prices, 2020 to 2025-02, day-ahead coefficients): summer 0.101; winter without Feb 2021 0.292.
+- **S2** (Dallas and Houston average index): summer 0.167 [0.133, 0.381]; winter without Feb 2021 0.227.
+- **S3** (CDD call above normal + 0.5 SD): -0.013, no help.
+- **S4** (yearly re-estimation): summer 0.242 [0.070, 0.355]; winter unstable (-0.72 without Feb 2021).
+- **S5** (full candidate list, summer):
+  - The training choice and the LASSO basket are both the longest run of hot days (35.6 C): test VR 0.204 [0.158, 0.347].
+  - Highest test value: CDD on daily maximum, 0.390 [0.204, 0.442]. Not claimed: picked by looking at test results.
+
+### Interpretation
+- At wholesale prices, weather does move the cost of the whole load, and summer weather contracts remove a small but consistent share of it: about 7 % with CDD, up to 20 % with heat-run indices.
+- Most risk comes from rare price spikes (scarcity events) that degree days do not capture.
+- Limits:
+  - One hub and day-ahead prices from a third party, unchecked before 2020.
+  - No futures comparison, so we cannot say whether a power future would do better (by arithmetic it would, for a constant load).
+  - Results are before contract premium.

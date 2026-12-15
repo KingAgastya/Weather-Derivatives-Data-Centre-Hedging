@@ -1,0 +1,5 @@
+prediction,verdict,evidence
+B1 summer CDD lowers risk (lower 90% limit > 0),supported,"VR 0.072 [0.057, 0.159]"
+B2 summer SD reduction > $23 per MW,supported,"SD $32,780 -> $31,581"
+B5 winter HDD benefit depends on Feb 2021,not supported,"with 0.013 [0.012, 0.269]; without 0.193 [0.055, 0.316]"
+"Useful (VR >= 0.5, lower limit > 0.25), any headline row",0 rows,

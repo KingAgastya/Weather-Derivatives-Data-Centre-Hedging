@@ -67,3 +67,17 @@ def test_season_hedge_recovers_known_ratio():
 
 def test_worst_months_mean():
     assert worst_months_mean(np.arange(20.0)) == 18.5
+
+
+def test_local_hour_ending_clock_changes():
+    from wxhedge.wholesale import hourly_from_local_hour_ending
+    d = pd.Series(["11/03/2019"] * 25 + ["03/10/2019"] * 23)
+    h = [f"{i:02d}:00" for i in (1, 2, 2, *range(3, 25))] + [f"{i:02d}:00" for i in (1, 2, *range(4, 25))]
+    s = hourly_from_local_hour_ending(d, pd.Series(h), pd.Series(np.arange(48.0)))
+    assert len(s) == 48 and s.index.is_unique
+    autumn = s["2019-11-03 05:00":"2019-11-04 05:59"]
+    assert len(autumn) == 25 and np.all(np.diff(autumn.to_numpy()) == 1)  # consecutive UTC hours, file order
+    assert autumn.index[1] == pd.Timestamp("2019-11-03 06:00", tz="UTC")  # 01:00 CDT
+    assert autumn.index[2] == pd.Timestamp("2019-11-03 07:00", tz="UTC")  # 01:00 CST
+    spring = s[s.index.tz_convert("America/Chicago").month == 3]
+    assert len(spring) == 23 and spring.index[1] == pd.Timestamp("2019-03-10 07:00", tz="UTC")  # 01:00 CST
