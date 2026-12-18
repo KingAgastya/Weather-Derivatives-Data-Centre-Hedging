@@ -775,3 +775,28 @@ See the "Freeze record" section in `docs/study4_plan.md`: W = I4-swap-gas; I6 = 
 - Mass Hub 0.43, Houston 0.13, Palo Verde 0.07, SP15 0.10.
 - NP15: no usable test years.
 - Mid-C alone: 0.08 (−0.06 to 0.21). Hydro-driven, as expected.
+
+---
+
+## 2026-12-18: Study 4 confirmation (single run, after freeze 92101e7)
+
+- **Data:** confirmation data were downloaded only after the freeze.
+  - NYISO: 59 monthly zips, 2022-01 to 2026-11.
+  - EIA archive copies of PJM zones: 2022–2025.
+  - ICE: 2022–2025 final files and the current 2026 file.
+  - Summer months passing the completeness rules: NYC 25; ComEd and Dominion 11 each (July 2022 and July–September 2023 missing in the archive copies; 2025 and later absent); PJM West 21; Mid-C 12.
+  - The gas strip exists for 2022–2023 only.
+- **Results** (`results/study4/confirm_results.csv`), pooled Group A, 80 % interval:
+  - **G+W:** VR 0.390 (0.183–0.594). Leave-one-year-out 0.093 and 0.332. Cost ratio 0.16. **PASS, strong tier, headline.**
+  - **W:** VR 0.154 (0.087–0.225). Leave-one-year-out 0.06–0.22, all 5 positive. Cost ratio 0.36. **PASS.** Single summers: 0.48, 0.06, −0.18, 0.34, −0.11 (2022–2026).
+  - **G:** VR 0.035 (−0.28 to 0.32). **FAIL.**
+  - **Flagship, Chicago:** G+W 0.84 (0.67–0.93, 4 months); W 0.28 (0.02–0.45, 11 months). The flagship stability rule fails for lack of months; the pass comes from the pooled panel.
+  - **By market:** G+W works in PJM (0.60–0.84) but not in NYC (−0.24) or Mid-C (−0.19). W is positive in NYC, ComEd, Dominion and PJM West, and about 0 in Mid-C.
+  - **Leave one market out:** G+W 0.22–0.55; W 0.13–0.18.
+- **Dollars, 100 MW facility (75 MW at index), G+W:**
+  - SD of the monthly overrun: $0.77M → $0.57M.
+  - Mean of the worst 10 % of months after cost: $2.44M → $1.94M.
+  - Expected cost about $122k a year.
+  - The weather leg needs about 3.6–4.1 CME contracts per MW in the Eastern markets.
+- **Robustness entry that should be ignored:** the Dulles check for Dominion is uninformative, because I4 uses the basket cities, not the home station. It gives the same 0.220.
+- **Write-up:** `docs/study4_results.md`, including the slide outline.

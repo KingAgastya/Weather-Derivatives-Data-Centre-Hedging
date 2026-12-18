@@ -11,6 +11,7 @@ All analysis is complete. The write-up is in progress. Decisions, results and co
 | 1 | ESIF, Golden, Colorado: a real chiller-free HPC data centre, measured hourly power | No index helps. CDD 1.0 % (90 % interval -8 % to +8 %). Weather is about 1-2 % of overhead-cost risk. |
 | 2 (Part A) | Simulated water- and air-cooled chiller plants, Denver and Miami, fixed tariff | Nothing "useful" (at least 50 % VR with a lower limit above 25 %). With ESIF-sized noise, every total-cost VR lies between -14 % and +3 %. The result holds with computing load in its real order. |
 | 3 (Part B) | Constant 1 MW load at Houston Hub day-ahead wholesale prices | Summer CDD 7.2 % (about $1,200 a month of SD per MW). Winter HDD 1 % with February 2021, 19 % without it. Rare price spikes dominate the risk. |
+| 4 | 100 MW data centre, 60 % at day-ahead prices, 5 US markets; discovery to 2021, one frozen test on 2022+ | Gas strip + CME city-basket CDD swap: **39 %** (80 % range 18–59 %), summers 2022–23, about $122k a year. Weather swap alone: **15 %** (9–22 %), 2022–26. Gas alone: no pass. See `docs/study4_results.md`. |
 | Pricing | Detrended burn analysis on NOAA records, assumed seller's markup | Only the Texas summer hedge is clearly worth its cost (about $700 a year per MW at a 0.10 SD loading). ESIF would need about 8 MW of computing to hold one CME contract. |
 
 Labels throughout: **observed** (measured data), **estimated**, **assumed** (tariffs, markups), **simulated** (Study 2 plants).
@@ -42,6 +43,7 @@ Raw data are not committed. `docs/data_sources.md` lists every source and how ea
 | Study 2: chiller plants | `12_chiller_sizing.py`, `14_chiller_contest.py` (`--reps 20 --jobs 8`; add `--it-order chronological` for the load-order check), `15_chiller_diagnostics.py` |
 | Study 3: Texas | `17_wholesale_power_check.py` (made-up costs), `18_wholesale_contest.py` |
 | Pricing and hedge size | `19_pricing.py`, `20_hedge_sizes.py` |
+| Study 4 | `21_acquire_power.py`, `22_acquire_ice_gas_weather.py`, `23_study4_discovery.py`, `24_study4_freeze.py`, then `WXHEDGE_CONFIRM=1` for `25_acquire_confirmation.py` and `26_study4_confirm.py` |
 | Figures | `16_report_figures.py` |
 
 Order matters: 18 writes the Houston monthly costs used by 16, 19 and 20. Study 2 takes about 40 minutes on 8 cores.
