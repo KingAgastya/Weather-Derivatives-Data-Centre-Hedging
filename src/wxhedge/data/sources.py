@@ -93,3 +93,74 @@ TARIFF_RESOURCES: tuple[Resource, ...] = (
         description="Xcel Energy (PSCo) Colorado electric rate summary as of 2026-10-19; downloaded manually by user",
     ),
 )
+
+# --- Study 4: EIA ICE next-day on-peak daily prices (docs/study4_plan.md, section 4) ----
+# File names checked against https://www.eia.gov/electricity/wholesale/ on 2026-12-18.
+# Hold-out: only files whose deliveries fall before 2022-01-01 are listed here. The
+# 2022final-2025final and the current-year (2026) files are confirmation data and are
+# deliberately NOT catalogued, so discovery code cannot fetch them by accident.
+ICE_ARCHIVE = "https://www.eia.gov/electricity/wholesale/xls/archive/"
+ICE_DISCOVERY_YEARS = tuple(range(2014, 2022))
+
+
+def ice_year_filename(year: int) -> str:
+    return f"ice_electric-{year}final.{'xls' if year <= 2016 else 'xlsx'}"
+
+
+ICE_HISTORICAL = Resource(
+    filename="ice_electric-historical.zip",
+    urls=(ICE_ARCHIVE + "ice_electric-historical.zip",),
+    description="EIA/ICE next-day on-peak daily prices, per-hub historical files (to 2013)",
+)
+# (resource, request window start, request window end exclusive) for the hold-out check.
+ICE_RESOURCES: tuple[tuple[Resource, str, str], ...] = (
+    (ICE_HISTORICAL, "1990-01-01", "2014-01-01"),
+) + tuple(
+    (
+        Resource(
+            filename=ice_year_filename(y),
+            urls=(ICE_ARCHIVE + ice_year_filename(y),),
+            description=f"EIA/ICE next-day on-peak daily prices, {y} final",
+        ),
+        f"{y}-01-01",
+        f"{y + 1}-01-01",
+    )
+    for y in ICE_DISCOVERY_YEARS
+)
+
+# --- Study 4: NYMEX Henry Hub natural gas futures, contracts 1-4 (EIA) ---------------
+# Each file holds the full daily history to the present. That includes confirmation-period
+# rows (2022+), which wxhedge.data.gas truncates via wxhedge.holdout.guard_frame on read.
+EIA_NG_HIST = "https://www.eia.gov/dnav/ng/hist_xls/"
+GAS_FUTURES_RESOURCES: tuple[Resource, ...] = tuple(
+    Resource(
+        filename=f"RNGC{k}d.xls",
+        urls=(f"{EIA_NG_HIST}RNGC{k}d.xls",),
+        description=f"EIA: NYMEX Henry Hub natural gas futures contract {k}, daily ($/MMBtu); "
+        "full history, truncated to discovery period on read",
+    )
+    for k in range(1, 5)
+)
+
+# --- Study 4: GHCN-Daily stations (CME weather cities plus OTC alternatives) ----------
+STUDY4_STATIONS = {
+    "USW00013874": "Atlanta Hartsfield Intl AP",
+    "USW00014739": "Boston Logan Intl AP",
+    "USW00023152": "Burbank Bob Hope AP",
+    "USW00094846": "Chicago O'Hare Intl AP",
+    "USW00093814": "Cincinnati/Northern Kentucky Intl AP (CVG)",
+    "USW00003927": "Dallas-Fort Worth Intl AP",
+    "USW00012960": "Houston Intercontinental AP",
+    "USW00023169": "Las Vegas McCarran/Harry Reid Intl AP",
+    "USW00014922": "Minneapolis-St Paul Intl AP",
+    "USW00014732": "New York LaGuardia AP",
+    "USW00013739": "Philadelphia Intl AP",
+    "USW00024229": "Portland Intl AP (Oregon)",
+    "USW00023232": "Sacramento Executive AP",
+    "USW00093738": "Washington Dulles Intl AP (OTC alternative)",
+    "USW00013743": "Washington Reagan National AP (OTC alternative)",
+    "USW00023183": "Phoenix Sky Harbor Intl AP (OTC alternative)",
+}
+STUDY4_NOAA_RESOURCES: tuple[Resource, ...] = tuple(
+    ghcnd_station(sid, f"GHCN-Daily (NCEI access), {name}") for sid, name in STUDY4_STATIONS.items()
+)

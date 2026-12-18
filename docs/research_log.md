@@ -719,3 +719,59 @@ Loading ASSUMED; strikes from public NOAA records. Implementation note: months w
   - one ICE row each for January 2019 and January 2024;
   - one NYISO day (2010-07-01).
   - None were compared with weather. The primary test is summer. Fallback rung 3 (winter) excludes PJM January 2024.
+
+### Same day: Stage 1 started
+- The user approved the new packages. LightGBM needs the OpenMP system library (libomp), which is not installed, so scikit-learn's `HistGradientBoostingRegressor` (the same method) is used instead. Added to requirements: scikit-learn, shap, xlrd, openpyxl.
+- **Hold-out guard:** `src/wxhedge/holdout.py`, with tests. Price and gas rows dated 2022-01-01 or later are dropped unless `docs/study4_freeze.json` matches the current plan hash and `WXHEDGE_CONFIRM=1` is set.
+- Discovery data acquisition delegated to two sub-agents (hourly power prices; ICE daily hubs, gas futures and NOAA weather), both bound by the guard.
+- The EIA gas futures files hold the full history. The loader truncates them on read; rows from 2022 on are not inspected.
+
+### Same day: Study 4 discovery choices fixed before any discovery result (`src/wxhedge/study4.py`)
+- **Exposure:**
+  - 75 MW bought at index prices (100 MW IT × PUE 1.25 × 60 %; ASSUMED).
+  - Hourly markets: the full local calendar month; a month needs at least 99 % of its hours.
+  - ICE markets: on-peak block (16 h × US business days); a month needs at least 90 % of business days priced.
+- **Seasons:** W uses May–Sep. G and G+W use Jun–Sep, the months the May gas strip (contracts 1–4) covers.
+- **Indices:**
+  - Indices are computed at the home city; the I3 threshold is the 1991–2021 May–Sep 90th percentile of Tmax at each city.
+  - Home cities: NYC → LGA; ComEd → ORD; Dominion → PHL (IAD as robustness); PJM West → PHL; Mass Hub → BOS; Mid-C → PDX; Palo Verde → LAS (PHX as robustness); SP15 → BUR; NP15 → SAC; Houston → IAH.
+  - **Change from the plan:** I4 baskets use equal weights rather than load weights, because no open city load weights were fixed in advance. The baskets are: PJM = PHL, ORD, CVG; NY = LGA, PHL, BOS; NE = BOS, LGA; WEST = PDX, SAC, BUR, LAS; ERCOT = DFW, IAH.
+- **I6 family:** Tmax degree-days above a base, counted only on days in runs of at least r days above that base. Base ∈ {85, 88, 90, 92, 95} °F, r ∈ {1, 2, 3}. The ML results (SHAP) motivate the family; (b, r) are picked by walk-forward VR in discovery.
+- **Structures:** swap; calls at 0.5 and 1.0 training SD; call spread from 0.5 to 2.5 SD. Notional is constant or gas-scaled. Up to 3 hedge parameters.
+- **PJM zones:** each zone's model is the PJM West ICE model scaled by κ, the ratio of the zone's mean all-hours summer cost to the hub's mean on-peak summer cost (2020–21). In discovery, the zones inherit PJM West's walk-forward score, evaluated with the zone's own home-city index.
+- **Evaluation:**
+  - Walk-forward by year, expanding window. Test years start once at least 15 season months of training exist, and no earlier than 2008.
+  - Pooled VR = 1 − Σ within-market centred SS (hedged) / Σ (unhedged).
+  - The 80 % interval comes from 2,000 bootstrap resamples of (market, year) blocks.
+- **W selection:** the specification with the highest pooled Group A walk-forward lower 80 % limit across the long-history Group A markets (NYC, PJM West, Mass Hub, Mid-C), applied to every market.
+
+### Same day: gas data limit found during Stage 1 (decided before any discovery result)
+- EIA's NYMEX futures files (RNGC1–4) say "Latest Data for 4/5/2024". There are no open futures settlements after April 2024; the date was read from file metadata, not from any price row.
+- **Decision:**
+  - W's month-start gas control becomes the previous month's Henry Hub spot average (FRED MHHNGSP, the Study 3 convention), available to 2026. The futures-based control stays a discovery robustness check.
+  - G and G+W are confirmed on the summers of 2022 and 2023 only. No spot proxy is used for the budget strip, because a strike from spot on 1 May is not a tradable price.
+- **ICE coverage (sub-agent report):**
+  - PJM West, Mid-C and Palo Verde are complete from 2002.
+  - Mass Hub is below 90 % in 2003–05, 2018, 2020 and 2021. SP15 breaks in 2009-04 (zone to hub).
+  - NP15, Indiana and ERCOT North are sparse. NP15 is weak for Group B.
+  - Weekend packages are flagged. The hub-label continuity of PJM West before 2005 is UNVERIFIED.
+- **Gas futures:** contract 1 starts in 1994; the expiry calendar is approximated (Good Friday added). January 2011 is likely priced one trading day early.
+
+### Same day: Stage 1 power data and Gate A
+- **Power sub-agent:**
+  - NYISO MIS 2001-01 to 2021-12: 252 of 252 months complete. It matches the EIA copy exactly at lag 0 (10,609 hours).
+  - EIA archive copies for 2020 start only in September or October 2020 (PJM day-ahead from 2020-09-05), so the PJM zones have **one** discovery summer (2021). κ for ComEd and Dominion therefore rests on 2021.
+- **Gate A** (at least 95 % of discovery summer months complete; summer months with a usable cost):
+  - NYC 105 of 105, PJM West 105 of 105, Mid-C 101 of 105 (96 %), ComEd and Dominion 5 of 5 in 2021: **pass**.
+  - **Mass Hub 82 of 105 (78 %): fail.**
+  - Applying the pre-stated gate, Mass Hub is dropped from Group A (no confirmation run) and from the W selection set. It stays as discovery evidence only.
+  - A first discovery pass had already run with Mass Hub in the selection set. Its results were seen: the top W specification was I4-swap-gas, pooled walk-forward VR 0.37 [0.21, 0.46] over NYC, PJM West, Mass Hub and Mid-C. Selection is now rerun without Mass Hub. The change follows the gate rule and would be made whichever way it moved the result.
+- **ML first pass (seen, discovery):** walk-forward R² of the daily heat-rate surprise, 2010–2021. The gradient-boosted trees beat the linear model and CDD alone in every year. The SHAP heat profile is flat below 80 °F and rises steeply above 85 °F, which supports convex and basket indices.
+
+### Same day: discovery complete; frozen choices
+See the "Freeze record" section in `docs/study4_plan.md`: W = I4-swap-gas; I6 = (95 °F, runs of 2 or more); flagship = ComEd (tie with Dominion, broken for realism); κ values; Gate B not met (power 52–78 %); confirmation goes ahead with the fallbacks in reserve.
+
+**Other discovery markets, same W spec:**
+- Mass Hub 0.43, Houston 0.13, Palo Verde 0.07, SP15 0.10.
+- NP15: no usable test years.
+- Mid-C alone: 0.08 (−0.06 to 0.21). Hydro-driven, as expected.

@@ -1,0 +1,30 @@
+hub,hub_label,rows,first_delivery,last_delivery,source_files
+ERCOTNORTH,ERCOT North 345KV Peak,752,2014-04-15,2019-11-08,ice_electric-2014final.xls; ice_electric-2015final.xls; ice_electric-2016final.xls; ice_electric-2017final.xlsx; ice_electric-2018final.xlsx; ice_electric-2019final.xlsx
+INDIANA,Indiana,1758,2006-01-05,2013-01-07,historical.zip:Indiana Hub.xls
+INDIANA,Indiana Hub RT Peak,834,2014-04-15,2021-11-11,ice_electric-2014final.xls; ice_electric-2015final.xls; ice_electric-2016final.xls; ice_electric-2017final.xlsx; ice_electric-2018final.xlsx; ice_electric-2019final.xlsx; ice_electric-2020final.xlsx; ice_electric-2021final.xlsx
+INDIANA,Indiana Rt Peak,314,2012-12-04,2014-04-14,historical.zip:Indiana Hub.xls; ice_electric-2014final.xls
+MASSHUB,NEPOOL,519,2001-01-04,2003-02-28,historical.zip:Mass Hub.xls
+MASSHUB,NEPOOL MH DA LMP,1295,2003-04-04,2008-12-31,historical.zip:Mass Hub.xls
+MASSHUB,NEPOOL Mass Hub,19,2003-03-04,2003-04-01,historical.zip:Mass Hub.xls
+MASSHUB,Nepool MH DA LMP,939,2009-02-26,2012-12-03,historical.zip:Mass Hub.xls
+MASSHUB,Nepool MH DA LMP Peak,1799,2014-04-15,2021-12-29,ice_electric-2014final.xls; ice_electric-2015final.xls; ice_electric-2016final.xls; ice_electric-2017final.xlsx; ice_electric-2018final.xlsx; ice_electric-2019final.xlsx; ice_electric-2020final.xlsx; ice_electric-2021final.xlsx
+MASSHUB,Nepool MH Da LMP Peak,328,2012-12-04,2014-04-14,historical.zip:Mass Hub.xls; ice_electric-2014final.xls
+MASSHUB,Nepool MH Da Lmp,36,2009-01-05,2009-02-23,historical.zip:Mass Hub.xls
+MASSHUB,Nepool MH Da Lmp Peak,2,2009-02-24,2009-02-25,historical.zip:Mass Hub.xls
+MIDC,Mid C Peak,1923,2014-04-15,2021-12-29,ice_electric-2014final.xls; ice_electric-2015final.xls; ice_electric-2016final.xls; ice_electric-2017final.xlsx; ice_electric-2018final.xlsx; ice_electric-2019final.xlsx; ice_electric-2020final.xlsx; ice_electric-2021final.xlsx
+MIDC,Mid Columbia Peak,3182,2001-01-08,2014-04-14,historical.zip:MID-C Hub.xls; ice_electric-2014final.xls
+NP15,NP 15,154,2012-03-20,2013-01-07,historical.zip:NP 15 Hub.xls
+NP15,NP 15 EZ Gen DA LMP Peak,272,2012-12-04,2014-04-12,historical.zip:NP 15 Hub.xls; ice_electric-2014final.xls
+NP15,NP15,643,2009-04-02,2012-03-15,historical.zip:NP 15 Hub.xls
+NP15,NP15 EZ Gen DA LMP Peak,660,2014-04-15,2021-12-16,ice_electric-2014final.xls; ice_electric-2015final.xls; ice_electric-2016final.xls; ice_electric-2017final.xlsx; ice_electric-2018final.xlsx; ice_electric-2019final.xlsx; ice_electric-2020final.xlsx; ice_electric-2021final.xlsx
+PALOVERDE,Palo Verde,3213,2001-01-08,2014-04-14,historical.zip:Palo Verde Hub.xls; ice_electric-2014final.xls
+PALOVERDE,Palo Verde Peak,1923,2014-04-15,2021-12-29,ice_electric-2014final.xls; ice_electric-2015final.xls; ice_electric-2016final.xls; ice_electric-2017final.xlsx; ice_electric-2018final.xlsx; ice_electric-2019final.xlsx; ice_electric-2020final.xlsx; ice_electric-2021final.xlsx
+PJMWEST,PJM WH Real Time Peak,1935,2014-04-15,2021-12-29,ice_electric-2014final.xls; ice_electric-2015final.xls; ice_electric-2016final.xls; ice_electric-2017final.xlsx; ice_electric-2018final.xlsx; ice_electric-2019final.xlsx; ice_electric-2020final.xlsx; ice_electric-2021final.xlsx
+PJMWEST,PJM West,1022,2001-01-03,2005-01-03,historical.zip:PJM West Hub.xls
+PJMWEST,PJM Wh Real Time Peak,2040,2005-01-04,2013-01-02,historical.zip:PJM West Hub.xls
+PJMWEST,PJM-West Real Time Peak,171,2013-01-03,2013-09-03,historical.zip:PJM West Hub.xls
+PJMWEST,PJM-Wh Real Time Peak,153,2013-09-04,2014-04-14,historical.zip:PJM West Hub.xls; ice_electric-2014final.xls
+SP15,SP 15,1918,2001-01-09,2008-12-03,historical.zip:SP 15_1 Hub.xls
+SP15,SP-15 Gen DA LMP Peak,1264,2009-04-02,2014-04-14,historical.zip:SP 15_2 Hub.xls; ice_electric-2014final.xls
+SP15,SP-15 Peak,61,2009-01-05,2009-04-01,historical.zip:SP 15_1 Hub.xls
+SP15,SP15 EZ Gen DA LMP Peak,1857,2014-04-15,2021-12-29,ice_electric-2014final.xls; ice_electric-2015final.xls; ice_electric-2016final.xls; ice_electric-2017final.xlsx; ice_electric-2018final.xlsx; ice_electric-2019final.xlsx; ice_electric-2020final.xlsx; ice_electric-2021final.xlsx

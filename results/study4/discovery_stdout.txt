@@ -1,0 +1,21 @@
+ML pooled R2: {'r2_gbm': 0.2152251092824756, 'r2_linear': 0.0733865040742028, 'r2_cdd': -0.05488520182127174}
+I6: (95.0, 2) | W spec: I4-swap-gas | flagship: COMED
+            spec index structure notional       vr     lo80     hi80  n_months  n_markets
+     I4-swap-gas    I4      swap      gas 0.367954 0.191811 0.466640       191          3
+I2-spread0.5-gas    I2 spread0.5      gas 0.259276 0.147256 0.351251       208          3
+     I3-swap-gas    I3      swap      gas 0.285860 0.142536 0.392213       208          3
+I6-spread0.5-gas    I6 spread0.5      gas 0.242962 0.135193 0.329769       208          3
+     I2-swap-gas    I2      swap      gas 0.330060 0.127766 0.478558       208          3
+     I1-swap-gas    I1      swap      gas 0.254913 0.117013 0.359651       208          3
+I3-spread0.5-gas    I3 spread0.5      gas 0.178020 0.106053 0.251372       208          3
+I1-spread0.5-gas    I1 spread0.5      gas 0.202701 0.104389 0.276177       208          3
+candidate       vr     lo80     hi80  n_months  n_markets
+        G 0.376214 0.188121 0.507117       168          3
+      G+W 0.653613 0.528448 0.718515       150          3
+market evaluated_on       vr      lo80     hi80  n_months  n_markets
+ COMED      PJMWEST 0.459223  0.308490 0.553046        70          1
+   DOM      PJMWEST 0.459223  0.308490 0.553046        70          1
+   NYC          NYC 0.432087  0.148192 0.549529        70          1
+  MIDC         MIDC 0.079275 -0.061544 0.209515        51          1
+kappa: {'COMED_W': 1.6904294303421163, 'COMED_G': 1.6775012661045765, 'DOM_W': 1.9346252306568366, 'DOM_G': 1.8664149432338677}
+power: {'W_pooled_5yrs': 0.5233333333333333, 'W_pooled_3yrs': 0.4666666666666667, 'G_pooled_2yrs': 0.5533333333333333, 'GW_pooled_2yrs': 0.7833333333333333, 'W_flagship': 0.68}

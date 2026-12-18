@@ -89,7 +89,7 @@ Access date for all checks: 2026-12-18. Validation checks apply to every source 
 | EIA ICE next-day on-peak daily prices | `https://www.eia.gov/electricity/wholesale/xls/archive/ice_electric-YYYYfinal.xlsx`; `.../ice_electric-historical.zip` (per-hub files to 2013) | Mid-C, Palo Verde, PJM West, Mass Hub, SP15, NP15: 199–250 trading days a year (2019, 2024 checked). Start year of the historical zip UNVERIFIED | ICE data republished by EIA; not redistributed | On-peak block only (16 hours on weekdays); Indiana Hub and ERCOT North are sparse | Days per month; on-peak price against the EIA hourly hub average where both exist (2020–2025) |
 | NOAA GHCN-Daily | `https://www.ncei.noaa.gov/data/global-historical-climatology-network-daily/access/<station>.csv` | Daily Tmax and Tmin. Files present (HTTP 200) for all 13 CME stations plus Dulles, Reagan and Phoenix | US government, public | Missing days | Months with any missing day are not settled (Study 1–3 rule) |
 | NOAA GHCNh hourly | `https://www.ncei.noaa.gov/oa/global-historical-climatology-network/hourly/access/by-station/GHCNh_<station>_por.psv` | Hourly temperature and dew point (used in Studies 1–3) | Public | Coverage varies | At least 20 hours a day for daily features |
-| NYMEX Henry Hub futures, contracts 1–4 (EIA) | `https://www.eia.gov/dnav/ng/hist_xls/RNGC1d.xls` to `RNGC4d.xls` | Daily settlements; files present (HTTP 200). Start year UNVERIFIED (EIA series usually begin in the 1990s) | US government | Roll dates | Rebuild each contract month's price path at fixed dates |
+| NYMEX Henry Hub futures, contracts 1–4 (EIA) | `https://www.eia.gov/dnav/ng/hist_xls/RNGC1d.xls` to `RNGC4d.xls` | Daily settlements from 1993-12 or 1994-01 (contract-dependent). The file metadata says "Latest Data for 4/5/2024": no gas futures after April 2024 from this source | US government | Roll dates | Rebuild each contract month's price path at fixed dates |
 | Henry Hub spot (FRED MHHNGSP) | `https://fred.stlouisfed.org/graph/fredgraph.csv?id=MHHNGSP` | Monthly, already in `data/raw/eia/` | Public | — | Robustness only |
 | CME weather contract specification | CFTC filing `https://cftc.gov/filings/ptc/ptc0504231542.pdf` (rule 403, text extracted) | 13 US stations; $20 per index point; monthly and seasonal-strip CDD and HDD | Public filing | Contract listings can change | Recheck the listing before the talk |
 | ESIF hourly power (third party) | Study 1 source (`docs/data_sources.md`) | 2016–2022, hourly | No licence; not redistributed | — | Load-shape sensitivity only |
@@ -116,7 +116,7 @@ The fixed-price share has no variance, so VR is the same whatever the wholesale 
 **Two risk horizons:**
 
 1. **Month-ahead surprise (used by W).**
-   - Baseline at month start: B(m,t) = μ(m, calendar month) + β(m) × G(t). Here G(t) is the final settlement of the NYMEX gas contract for month t, known before the month starts.
+   - Baseline at month start: B(m,t) = μ(m, calendar month) + β(m) × G(t). Here G(t) is the previous month's average Henry Hub spot price (FRED MHHNGSP, as in Study 3), known before the month starts. EIA's NYMEX futures files end in April 2024, so the futures final settlement is used only as a discovery robustness check.
    - Surprise: S(m,t) = C(m,t) − B(m,t). This isolates the part of the bill a weather contract can address.
 2. **Budget horizon (used by G and G+W).**
    - On the first trading day of May, the operator fixes a June–September budget from the gas futures strip on that day. Contracts 1–4 cover exactly June to September.
@@ -186,7 +186,7 @@ The two things that would most change a real decision:
    - heat lags of 1–3 days and run length;
    - the number of CME cities in the region above 90 °F at once;
    - day of week and holidays.
-2. Fit LightGBM with yearly walk-forward splits (train up to year y, validate on y+1). Never use random K-fold.
+2. Fit gradient-boosted trees (scikit-learn `HistGradientBoostingRegressor`, the same method as LightGBM, which needs a system library not installed here) with yearly walk-forward splits (train up to year y, validate on y+1). Never use random K-fold.
 3. Read SHAP values and permutation importance. Write the main pattern as one rule, for example "degree hours above 92 °F at LGA on days in a heat run". That rule is I6.
 4. Choose the payoff (swap, call or spread), strike and notional by minimising walk-forward hedged variance (CVaR as a check) on monthly sums.
 5. Benchmark every ML-derived hedge against I1 CDD and a linear model on the same splits. It goes forward only if it beats both in the walk-forward results.
@@ -201,7 +201,7 @@ The two things that would most change a real decision:
 | Phase | Data used | Markets |
 |---|---|---|
 | Discovery | Everything dated up to **2021-12-31** | All markets in section 2, including Group B, and Houston to 2021 |
-| Confirmation, Group A (primary) | 2022-01 to the last complete month. New York, PJM West, Mass Hub and Mid-C: summers 2022–2026. PJM zones: 2022–2024, plus 2025–2026 if the Data Miner 2 export works | New York, Chicago, Northern Virginia, PJM West, New England, Oregon |
+| Confirmation, Group A (primary) | 2022-01 to the last complete month (G and G+W: summers 2022 and 2023 only, because the open gas futures end in April 2024). New York, PJM West, Mass Hub and Mid-C: summers 2022–2026. PJM zones: 2022–2024, plus 2025–2026 if the Data Miner 2 export works | New York, Chicago, Northern Virginia, PJM West, New England, Oregon |
 | Reserve, Group B | 2022 onward, untouched by the main confirmation | Phoenix, Southern California, Bay Area, Dallas |
 
 **Normals and trends.** Index anomalies use a trailing 10-year mean. Contract fair values use a detrended 30-year burn analysis (section 10).
@@ -323,7 +323,7 @@ Each rung uses data not touched by the earlier rungs.
 **New code:**
 - **Loaders:** NYISO monthly zips; a generic EIA-archive CSV reader (wide zone columns); ICE workbooks (new dependencies xlrd and openpyxl); PJM Data Miner 2 export; NYMEX gas contracts 1–4.
 - **Panel and guard:** the market panel builder, and the hold-out guard with `study4_freeze.json`.
-- **Models:** a daily feature builder and LightGBM/SHAP module (new dependencies lightgbm and shap); the payoff optimiser (strike, cap, notional); the pooled market-year block bootstrap.
+- **Models:** a daily feature builder and a gradient-boosting/SHAP module (new dependencies scikit-learn and shap); the payoff optimiser (strike, cap, notional); the pooled market-year block bootstrap.
 - **Scripts:** `21_acquire_markets.py` to `27_confirm.py`, plus tests for each loader and for the guard.
 
 ---
@@ -349,9 +349,25 @@ Each rung uses data not touched by the earlier rungs.
 3. Is the base facility right: 100 MW of IT, PUE 1.25, 60 % at wholesale prices?
 4. The relaxed bar accepts up to about a 27 % chance that a hedge with no real effect passes. Confirm you accept this before the freeze.
 5. If only the gas hedge (G) passes, do you want to present it, or move to the fallback ladder?
-6. OK to add lightgbm, shap, xlrd and openpyxl to `requirements.txt`?
+6. ~~Packages~~ Answered 2026-12-18: scikit-learn, shap, xlrd and openpyxl added.
 
 ---
+
+## Freeze record (2026-12-18, after discovery, before any confirmation data)
+
+Discovery outcome. These choices are fixed; every number below is discovery walk-forward, not confirmation.
+
+- **Gate A (data):** NYC, PJM West, Mid-C, ComEd and Dominion pass. **Mass Hub fails**, with only 78 % of discovery summer months complete. It is dropped from Group A, so Group A for confirmation is NYC, ComEd, Dominion, PJM West and Mid-C.
+- **I6:** degree-days on daily maximum above 95 °F, counted only on days in runs of 2 or more.
+- **W:** I4-swap-gas, a swap on the equal-weight CDD basket of CME cities, with notional scaled by the month-start gas price. Pooled walk-forward VR 0.37, 80 % interval 0.19–0.47 (NYC, PJM West, Mid-C).
+- **G:** VR 0.38 (0.19–0.51). **G+W:** VR 0.65 (0.53–0.72). The G+W weather leg is the same I4 gas-scaled swap.
+- **Flagship:** ComEd and Dominion tie at a lower limit of 0.31, because both use the same PJM basket on PJM West prices. The tie is broken for **Chicago (ComEd)**: it is a retail-choice market where wholesale exposure is real, and O'Hare is an exact CME station. Northern Virginia would be a scenario.
+- **κ, from 2021 only** (the EIA copies start in autumn 2020): ComEd 1.69, Dominion 1.93 for W; 1.68 and 1.87 for G.
+- **Gate B (power) not met.** Estimated pass probability with the frozen rule is: W pooled 52 %, G 55 %, G+W 78 %, W flagship 68 %.
+  - The plan said to move up the fallback ladder in that case.
+  - Instead, the one confirmation run goes ahead as frozen, and the fallback rungs stay in reserve if it fails.
+  - Reason: low power raises the chance of missing a real effect. It does not make a pass less trustworthy.
+- **ML:** walk-forward R² of the daily heat-rate surprise is 0.22 for gradient-boosted trees, 0.07 for the linear model and −0.05 for CDD alone (2010–2021). The trees beat both benchmarks in every year. SHAP puts the number of hot basket cities as the top weather feature, ahead of local temperature, which is why the basket index won.
 
 ## Presentation outline (finance club, 7 slides)
 

@@ -1,0 +1,4 @@
+eia_column,lag_hours,n_hours,corr,share_within_0.02,mis_months_overlap,autumn_repeat_hour_matches
+J - New York City LMP,-1,10609,0.9718295453982376,0.03035158827410689,2001-01-01 05:00:00+00:00..2022-01-01 04:00:00+00:00,True;True
+J - New York City LMP,0,10609,0.9999999999999998,1.0,2001-01-01 05:00:00+00:00..2022-01-01 04:00:00+00:00,True;True
+J - New York City LMP,1,10608,0.97182560434193,0.03035444947209653,2001-01-01 05:00:00+00:00..2022-01-01 04:00:00+00:00,True;True
