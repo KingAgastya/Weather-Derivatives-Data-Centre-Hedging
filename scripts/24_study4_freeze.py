@@ -16,7 +16,8 @@ from wxhedge.paths import RESULTS, ROOT
 
 FITS = RESULTS / "study4" / "discovery_fits.json"
 CODE = ["src/wxhedge/study4.py", "src/wxhedge/study4_inputs.py", "src/wxhedge/holdout.py",
-        "scripts/26_study4_confirm.py"]
+        "scripts/25_acquire_confirmation.py", "scripts/26_study4_confirm.py",
+        "src/wxhedge/data/power_markets.py", "src/wxhedge/data/ice.py", "src/wxhedge/data/gas.py"]
 
 
 def sha(path) -> str:
