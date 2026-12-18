@@ -43,7 +43,8 @@ Raw data are not committed. `docs/data_sources.md` lists every source and how ea
 | Study 2: chiller plants | `12_chiller_sizing.py`, `14_chiller_contest.py` (`--reps 20 --jobs 8`; add `--it-order chronological` for the load-order check), `15_chiller_diagnostics.py` |
 | Study 3: Texas | `17_wholesale_power_check.py` (made-up costs), `18_wholesale_contest.py` |
 | Pricing and hedge size | `19_pricing.py`, `20_hedge_sizes.py` |
-| Study 4 | `21_acquire_power.py`, `22_acquire_ice_gas_weather.py`, `23_study4_discovery.py`, `24_study4_freeze.py`, then `WXHEDGE_CONFIRM=1` for `25_acquire_confirmation.py` and `26_study4_confirm.py` |
+| Study 4 | `21_acquire_power.py`, `22_acquire_ice_gas_weather.py`, `23_study4_discovery.py`, `24_study4_freeze.py`, then `WXHEDGE_CONFIRM=1` for `25_acquire_confirmation.py` and `26_study4_confirm.py` ; `27_study4_contract_sizes.py` |
+| Paper (PDF, Studies 1–4) | `28_build_paper.py` |
 | Figures | `16_report_figures.py` |
 
 Order matters: 18 writes the Houston monthly costs used by 16, 19 and 20. Study 2 takes about 40 minutes on 8 cores.
