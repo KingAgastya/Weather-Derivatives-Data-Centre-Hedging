@@ -1,0 +1,34 @@
+{
+ "frozen_utc": "2026-12-18T13:04:49Z",
+ "git_commit": "792b256abfa3c3252f73e9615c0500c1e9ed6012",
+ "plan_sha256": "190161233338e925fbaa6fe0fc5b1f4399b213367da2128809a22c3d5d3769e9",
+ "discovery_fits_sha256": "9b4527a90e669618b957ca52bfd76208fdc1ed1e69a31e2a6a0b79d86777986b",
+ "code_sha256": {
+  "src/wxhedge/study4.py": "2139ed9177fc4f388c4318d460a7c4293eca6dc12587830c7f15c4ef30d57948",
+  "src/wxhedge/study4_inputs.py": "4ee3e54458e7d3bf2e24148770a7e4535f46971768fc693403cf41807335d0f3",
+  "src/wxhedge/holdout.py": "ad1edb0e143015ed83a77e82073453f290f69cc9b39726b3c15a5def193160b7",
+  "scripts/25_acquire_confirmation.py": "29443d29048bf2d79af56ccf6ab29cfaec6c52dde0dd6420cd3fcc58df2f1c6e",
+  "scripts/26_study4_confirm.py": "a71b0889ba5f29e05e2638cbcc79987d0812881a70d25ad5dabb2481bdb3d46a",
+  "src/wxhedge/data/power_markets.py": "2e8090f1d3709901b5135e1d3804193a0f9a20e9aae0f170f34d3c5e625debdc",
+  "src/wxhedge/data/ice.py": "51aaffe6fc290b6362c2aed6b4f576f9060d629b5a89fe392ba8571cea94890a",
+  "src/wxhedge/data/gas.py": "69a524171cacc8ef120e0829c652085f65aba14faf6a117916fa7f3c1c108539"
+ },
+ "w_spec": "I4-swap-gas",
+ "i6": [
+  95.0,
+  2
+ ],
+ "flagship": "COMED",
+ "kappa": {
+  "COMED_W": 1.6904294303421163,
+  "COMED_G": 1.6775012661045765,
+  "DOM_W": 1.9346252306568366,
+  "DOM_G": 1.8664149432338677
+ },
+ "candidates": [
+  "G+W",
+  "W",
+  "G"
+ ],
+ "pass_rule": "VR > 0.05 and lower 80% limit > 0 (pooled Group A or flagship); VR > 0 in >= 3 of 5 leave-one-year-out runs; cost ratio < 1 at loading 0.10. Headline order G+W, W, G."
+}
