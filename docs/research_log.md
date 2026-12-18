@@ -687,3 +687,35 @@ Loading ASSUMED; strikes from public NOAA records. Implementation note: months w
 - **Ideal CME contracts per MW:** ESIF 0.06; Miami water-cooled 0.18; Denver air-cooled 0.51; Houston summer 1.36; Houston winter 1.08.
 - **Rounding to whole contracts** keeps the variance reduction at VR* x (2r - r^2), where r is the ratio of the position held to the ideal one. Loss is small once about two contracts are needed. Below about half a contract nothing can be held, and holding one contract when about 0.5 is ideal removes almost nothing.
 - **Smallest facility that can hold one contract** (ideal at least 0.5): ESIF about 8 MW of computing; Miami water-cooled about 3 MW; Houston about 0.4 MW.
+
+---
+
+## 2026-12-18: Study 4 plan drafted (design only, nothing run)
+
+- **Plan:** `docs/study4_plan.md`. A day-ahead-priced data centre (100 MW of IT, PUE 1.25, 60 % at wholesale prices; all ASSUMED) in a panel of power markets with CME weather cities. Three headline candidates: weather swaps (W), a gas futures strip (G), and both (G+W).
+- **Split, fixed now:**
+  - Discovery: all data up to 2021-12-31.
+  - Confirmation: 2022 onward, run once, in Group A (New York, Chicago/ComEd, Northern Virginia/Dominion, PJM West, New England, Oregon/Mid-C).
+  - Group B (Phoenix, Southern California, Bay Area, Dallas) is held in reserve for the fallback ladder.
+  - Houston is discovery only, to 2021.
+- **User decisions:**
+  - The headline market is chosen by a frozen rule from discovery results.
+  - The slides lead with whichever candidate passes; the paper names all three.
+  - The pass bar is relaxed: VR above 0.05 with the lower 80 % limit above 0, stable in 3 of 5 leave-one-year-out runs, cost ratio below 1 at loading 0.10.
+  - No multiple-testing correction. The user was told the false-pass chance across the three candidates is up to about 27 %.
+  - Floor: a positive point estimate alone does not count.
+- **Missing price data are not modelled and treated as observed.** Observed proxies are used instead (ICE PJM West for PJM zones before 2020).
+- **Sources checked** (see the plan's section 4):
+  - NYISO zonal day-ahead 2000–2026.
+  - EIA portal archive copies 2020 to 2025-05-02 (PJM), 2025-06-25 (NYISO), 2025-04-15 (ISO-NE).
+  - EIA ICE on-peak daily hubs.
+  - NYMEX gas contracts 1–4 (EIA).
+  - The CME list of 13 stations, from the CFTC filing text.
+  - NOAA station files.
+  - LBNL 2024 PUE figures.
+  - Not usable or UNVERIFIED: PJM Data Miner 2 public export, INL C3 (Cloudflare), MISO history, CAISO OASIS before 2025.
+- **Outcome data seen during source checks (disclosed):**
+  - About 460 hours of PJM zone day-ahead prices for 1–22 January 2024, printed while checking the format;
+  - one ICE row each for January 2019 and January 2024;
+  - one NYISO day (2010-07-01).
+  - None were compared with weather. The primary test is summer. Fallback rung 3 (winter) excludes PJM January 2024.
