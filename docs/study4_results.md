@@ -67,7 +67,14 @@ Ranges are 80 % block-bootstrap intervals over market-summers.
 - **Leave one market out:** G+W VR stays between 22 % and 55 %, and W between 13 % and 18 %. Neither result rests on a single market.
 - **Flagship:** Chicago was named the flagship before the test. Its numbers are the best in the panel, but the flagship's own stability rule fails because it has so few months (G+W: 4 months, one per summer left). The headline therefore uses the pooled panel, as the rule allows.
 
-**Contract size.** In the Eastern markets the weather leg works out to about 3.6–4.1 CME contracts ($20 per degree day) per MW of wholesale load, or about 270–310 contracts a month for the 100 MW facility, spread across the basket cities. A facility of about 0.4 MW can hold one whole contract, so the size rule is easily met. At 100 MW, the position is likely larger than CME weather futures trade, so a large operator would buy it over the counter.
+**Contract size** (`results/study4/confirm_contract_sizes.csv`, script 27; corrected 2026-12-20). The weather leg is sized on the gas price, so its contract count moves with gas:
+
+| Hedge | Weather leg, CME contracts per MW of wholesale load (East) | 100 MW facility, per month | Gas leg, NYMEX contracts per month (East) |
+|---|---|---|---|
+| G+W (headline) | 4.9–5.5 (PJM West 2.4, Mid-C 1.0) | about 370–410 | 34–48 for each of Jun–Sep |
+| W alone | 3.6–4.1 (PJM West 1.9, Mid-C 0.1) | about 270–310 | none |
+
+G+W's weather leg is larger because it is sized on the May strip price (about $5–6 in 2022–23), while W uses the previous month's spot price (about $3.6–4.1 on average). An earlier version of this section gave the W numbers for both. Each city's position reaches half a contract at about 0.3 MW (G+W) or 0.4 MW (W), so the size rule is easily met. At 100 MW, the position is likely larger than CME weather futures trade, so a large operator would buy it over the counter.
 
 ## What discovery found (before the test)
 
@@ -154,7 +161,7 @@ These are logged in `docs/research_log.md` and recorded in the freeze file:
 - The worst-month average falls by about $0.5M after cost.
 - *Presenter's note:*
   - The markup is assumed, because no open weather-contract prices exist.
-  - At about 270–310 CME contracts a month, the realistic route is over the counter.
+  - At about 370–410 CME contracts a month for the weather leg (plus 34–48 gas futures per summer month), the realistic route is over the counter.
 
 **7. Takeaways**
 - Weather hedges work when the exposure is the whole bill at wholesale prices, the index is regional, and prices follow heat (PJM, New York), not hydro (Oregon).

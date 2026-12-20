@@ -800,3 +800,13 @@ See the "Freeze record" section in `docs/study4_plan.md`: W = I4-swap-gas; I6 = 
   - The weather leg needs about 3.6–4.1 CME contracts per MW in the Eastern markets.
 - **Robustness entry that should be ignored:** the Dulles check for Dominion is uninformative, because I4 uses the basket cities, not the home station. It gives the same 0.220.
 - **Write-up:** `docs/study4_results.md`, including the slide outline.
+
+## 2026-12-20: correction, Study 4 contract sizes
+
+- **Error:** `confirm_contract_sizes.csv` (script 27) held the weather-swap-alone (W) position only. The paper, `docs/study4_results.md` and the deck presented those figures (3.6–4.1 CME contracts per MW in the East; about 270–310 a month for 100 MW) as the weather leg of the G+W headline hedge.
+- **Fix:** script 27 now reads the positions actually held in the confirmation (h × gas price, from the residual files of script 26) for both candidates.
+  - G+W weather leg: 4.9–5.5 contracts per MW in the East (PJM West 2.4, Mid-C 1.0); about 370–410 a month for 100 MW.
+  - W: 3.6–4.1, unchanged.
+  - The G+W leg is larger because it is sized on the May strip price (about $5–6), not the month-start spot price.
+- **Gas leg** (frozen fits, reported for the first time): 34–48 NYMEX contracts for each of June–September in the East.
+- **Unaffected:** variance reductions, dollar figures and cost ratios. They were computed from the actual positions; only the reported contract counts were mislabelled.
