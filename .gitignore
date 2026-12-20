@@ -29,3 +29,12 @@ venv/
 # Build artefacts
 *.egg-info/
 build/
+
+# Reports, papers, slide decks and their build scripts: kept local, never committed
+/*.pdf
+/*.pptx
+/*.docx
+paper/
+scripts/28_build_paper.py
+scripts/29_build_deck.js
+scripts/30_build_final_report.py
